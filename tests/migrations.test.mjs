@@ -24,7 +24,7 @@ const supabaseReadme = readFileSync(
 );
 
 test("there are migrations to check", () => {
-  assert.equal(migrations.length, 19, `expected 19 migrations (found ${files.length})`);
+  assert.equal(migrations.length, 20, `expected 20 migrations (found ${files.length})`);
 });
 
 test("every CREATE TABLE is idempotent (IF NOT EXISTS)", () => {
@@ -89,6 +89,7 @@ test("the contract tables and boundary functions exist across the set", () => {
     "public.submission_rate_limits",
     "public.submission_token_claims",
     "public.article_assets",
+    "public.external_news",
   ]) {
     assert.ok(
       all.includes(`create table if not exists ${table}`),
