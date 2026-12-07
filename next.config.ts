@@ -163,6 +163,12 @@ const nextConfig: NextConfig = {
         source: "/:all*(svg|png|jpg|jpeg|webp|avif|gif|ico|woff|woff2)",
         headers: publicAssetCacheHeaders,
       },
+      {
+        // This route can serve an authenticated draft. It also matches the
+        // WebP rule above, so the private cache policy must come last.
+        source: "/api/external-news/cover/:file",
+        headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
+      },
     ];
   },
 };
