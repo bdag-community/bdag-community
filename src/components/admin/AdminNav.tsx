@@ -20,6 +20,7 @@ const AREAS = [
     href: "/admin/articles",
     prefixes: ["/admin/articles", "/admin/news"],
   },
+  { label: "News", href: "/admin/external-news", prefixes: ["/admin/external-news"] },
   { label: "Projects", href: "/admin/projects", prefixes: ["/admin/projects"] },
   { label: "Infrastructure", href: "/admin/infrastructure", prefixes: ["/admin/infrastructure"] },
   { label: "Activity", href: "/admin/activity", prefixes: ["/admin/activity"] },

@@ -29,7 +29,7 @@ export function Header() {
           <img src="/logo.svg" alt="" className="h-10 w-auto" />
         </Link>
 
-        <ul className="hidden items-center gap-7 text-sm lg:flex">
+        <ul className="hidden items-center gap-3 text-sm lg:flex xl:gap-7">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
               <NavLink href={link.href} label={link.label} />
@@ -37,7 +37,7 @@ export function Header() {
           ))}
         </ul>
 
-        <div className="hidden lg:block">
+        <div className="hidden shrink-0 lg:block">
           <Button href={HEADER_CTA.href} size="md">
             {HEADER_CTA.label}
           </Button>

@@ -44,6 +44,31 @@ export function CommunityArt() {
   );
 }
 
+/** External coverage: a page travels from a publisher to the wider network. */
+export function PressArt() {
+  return (
+    <svg viewBox="0 0 320 320" className="page-hero-art" focusable="false">
+      <g className="page-hero-art-grid">
+        <circle cx="158" cy="154" r="106" />
+        <path d="M68 96l33 22m-53 57h45m74 85v-38m84-27-27-18m19-90-31 27" />
+        <path d="M103 94h110v117H103Z" />
+      </g>
+      <g className="page-hero-art-nodes">
+        <circle cx="68" cy="96" r="8" />
+        <circle cx="48" cy="175" r="8" />
+        <circle cx="167" cy="260" r="8" />
+        <circle cx="251" cy="195" r="8" />
+        <rect x="89" y="88" width="124" height="134" rx="15" />
+        <rect x="108" y="110" width="45" height="49" rx="6" />
+      </g>
+      <g className="page-hero-art-flow">
+        <path d="M171 116h23m-23 16h23m-23 16h14m-77 30h86m-86 17h63" />
+        <path d="m224 105 29-29m-20 0h20v20" />
+      </g>
+    </svg>
+  );
+}
+
 /** Mining: three machines on a bus, feeding one accepted block. */
 export function MiningArt() {
   return (
