@@ -25,11 +25,19 @@ export async function GET(
   if (!isExternalNewsCoverPath(file) || !hasSupabaseEnv()) return new Response(null, { status: 404, headers });
 
   try {
-    let supabase = getPublicSupabase();
-    const published = await supabase.from("external_news").select("id")
+    const publicReader = getPublicSupabase();
+    const findPublished = () => publicReader.from("external_news").select("id")
       .eq("cover_path", file).eq("is_published", true).maybeSingle();
+    const published = await findPublished();
     if (published.error) return new Response(null, { status: 503, headers });
-    if (!published.data) {
+
+    let supabase: typeof publicReader;
+    if (published.data) {
+      // Private-bucket downloads require a server credential on the hosted
+      // Storage API. Scope it to this exact cover of a public News entry.
+      const { getAdminSupabase } = await import("@/lib/supabase/admin");
+      supabase = getAdminSupabase();
+    } else {
       if (!(await getAdminSession())) return new Response(null, { status: 404, headers });
       supabase = await getServerSupabase();
       const preview = await supabase.from("external_news").select("id").eq("cover_path", file).maybeSingle();
@@ -37,13 +45,20 @@ export async function GET(
       if (!preview.data) return new Response(null, { status: 404, headers });
     }
 
-    // Storage also enforces row visibility, including if the item is
-    // unpublished between the Database and Storage requests.
     const { data, error } = await supabase.storage.from(EXTERNAL_NEWS_COVER_BUCKET)
       .download(file, {}, { cache: "no-store" });
     if (error || !data || data.type !== "image/webp" || data.size > EXTERNAL_NEWS_COVER_MAX_BYTES) {
       return new Response(null, { status: 404, headers });
     }
+
+    // Recheck visibility after the privileged read in case the cover was
+    // replaced or the entry unpublished while Storage served the bytes.
+    if (published.data) {
+      const current = await findPublished();
+      if (current.error) return new Response(null, { status: 503, headers });
+      if (current.data?.id !== published.data.id) return new Response(null, { status: 404, headers });
+    }
+
     return new Response(data, {
       headers: { ...headers, "Content-Type": "image/webp", "Content-Length": String(data.size) },
     });

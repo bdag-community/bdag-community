@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { FIELD_BASE, Input, Textarea } from "@/components/ui/Input";
 import type { ExternalNewsItem } from "@/lib/external-news";
-import { EXTERNAL_NEWS_COVER_MAX_BYTES } from "@/lib/external-news-input";
+import { EXTERNAL_NEWS_COVER_MAX_BYTES, externalNewsCoverUrl } from "@/lib/external-news-input";
 
 const labelClass = "block text-sm text-on-surface-variant";
 const helpClass = "text-xs text-on-surface-variant";
@@ -71,7 +71,7 @@ export function ExternalNewsForm({ item }: { item?: ExternalNewsItem }) {
           // The server route serves the validated cover from the same origin.
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`/api/external-news/cover/${encodeURIComponent(item.cover_path)}`}
+            src={externalNewsCoverUrl(item.cover_path)}
             alt={item.cover_alt ?? "Current cover"}
             className="max-h-48 max-w-full rounded-lg border border-border object-contain"
           />

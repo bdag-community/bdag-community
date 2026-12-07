@@ -16,3 +16,8 @@ export function normalizeExternalNewsUrl(input: string): string | null {
 export function isExternalNewsCoverPath(path: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/.test(path);
 }
+
+export function externalNewsCoverUrl(path: string): string {
+  // Use a fresh URL because the previous public cache rule could retain 404s.
+  return `/api/external-news/cover/${encodeURIComponent(path)}?v=2`;
+}

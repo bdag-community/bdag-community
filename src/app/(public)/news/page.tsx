@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { EXTERNAL_NEWS_PAGE as copy } from "@/lib/content/site";
 import { getPublishedExternalNews } from "@/lib/external-news";
+import { externalNewsCoverUrl } from "@/lib/external-news-input";
 
 export const metadata: Metadata = {
   title: copy.title,
@@ -63,7 +64,7 @@ export default async function NewsPage() {
                   <div className="relative aspect-video overflow-hidden bg-elevated">
                     {post.cover_path ? (
                       <Image
-                        src={`/api/external-news/cover/${encodeURIComponent(post.cover_path)}`}
+                        src={externalNewsCoverUrl(post.cover_path)}
                         alt={post.cover_alt ?? ""}
                         className="object-cover"
                         unoptimized
