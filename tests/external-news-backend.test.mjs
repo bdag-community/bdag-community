@@ -26,6 +26,21 @@ test("only generated WebP filenames can be used as external News covers", async 
   }
 });
 
+test("News cover links use a fresh URL after the public-cache defect", async () => {
+  const { externalNewsCoverUrl } = await import("../src/lib/external-news-input.ts");
+  assert.equal(
+    externalNewsCoverUrl("80000000-0000-4000-8000-000000000001.webp"),
+    "/api/external-news/cover/80000000-0000-4000-8000-000000000001.webp?v=2",
+  );
+});
+
+test("the cover route scopes its server credential to a published entry and rechecks visibility", () => {
+  const route = readFileSync(new URL("../src/app/api/external-news/cover/[file]/route.ts", import.meta.url), "utf8");
+  assert.match(route, /\.eq\("cover_path", file\)\.eq\("is_published", true\)/);
+  assert.match(route, /if \(published\.data\) \{[\s\S]*?getAdminSupabase\(\);\s*\} else \{[\s\S]*?getAdminSession\(\)[\s\S]*?getServerSupabase\(\)/);
+  assert.match(route, /\.download\(file, \{\}, \{ cache: "no-store" \}\)[\s\S]*?current = await findPublished\(\)[\s\S]*?current\.data\?\.id !== published\.data\.id[\s\S]*?status: 404/);
+});
+
 test("external News database rules isolate drafts and protect referenced covers", () => {
   const schema = readFileSync(new URL("../supabase/migrations/20261207120000_external_news.sql", import.meta.url), "utf8");
   assert.match(schema, /alter table public\.external_news enable row level security/);

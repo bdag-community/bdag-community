@@ -91,7 +91,7 @@ test("the external News editor uses the external link fields and preserves artic
     assert.ok(form.includes(`name="${field}"`), `News editor must submit ${field}`);
   }
   assert.match(form, /updateExternalNewsAction\.bind\(null, item\.id\)/);
-  assert.match(form, /\/api\/external-news\/cover\//);
+  assert.match(form, /externalNewsCoverUrl\(item\.cover_path\)/);
 });
 
 test("the dashboard routes attention instead of hosting the work", () => {
