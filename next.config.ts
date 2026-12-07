@@ -141,14 +141,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // The public section renamed from News to Articles (2026-08-18). The
-      // old URLs were live and indexed for about a week, so they 301 to the
-      // new home forever rather than 404. DB tables, S3 prefixes, and the
-      // /admin/news and /api/news paths keep the news name: those are
-      // stable machine contracts, not reader-facing URLs.
-      { source: "/news", destination: "/articles", permanent: true },
+      // /news now hosts external coverage. Legacy article and submission
+      // URLs below it still reach their canonical /articles destinations.
       {
-        source: "/news/:path*",
+        source: "/news/:path+",
         destination: "/articles/:path*",
         permanent: true,
       },

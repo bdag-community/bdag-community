@@ -96,9 +96,11 @@ test("cards, the article header, and the seeds all wear the label", () => {
   );
 });
 
-test("the old /news URLs redirect permanently to /articles", () => {
+test("legacy /news article URLs redirect permanently while /news stays public", () => {
   const config = read("../next.config.ts");
-  assert.match(config, /source: "\/news", destination: "\/articles", permanent: true/);
-  assert.match(config, /source: "\/news\/:path\*"/);
-  assert.match(config, /destination: "\/articles\/:path\*"/);
+  assert.doesNotMatch(config, /source: "\/news(?:"|\/:path\*")/);
+  assert.match(
+    config,
+    /source: "\/news\/:path\+",\s+destination: "\/articles\/:path\*",\s+permanent: true/,
+  );
 });

@@ -313,6 +313,7 @@ test("every page below Home wears the same hero, from one implementation", () =>
     community: "CommunityArt",
     mining: "MiningArt",
     staking: "StakingArt",
+    news: "PressArt",
     articles: "NewsArt",
     faq: "FaqArt",
     contact: "ContactArt",
@@ -339,12 +340,11 @@ test("every page below Home wears the same hero, from one implementation", () =>
     assert.ok(art.includes(`export function ${artName}`), `${artName} must exist`);
   }
 
-  // Seven drawings (six nav pages plus the community Projects view), seven
-  // distinct shapes, all from the shared primitives.
+  // Each illustrated page uses a distinct drawing from the shared primitives.
   const bodies = [...art.matchAll(/export function (\w+Art)\(\)[\s\S]*?\n\}/g)];
-  assert.equal(bodies.length, 7, "one drawing per page");
+  assert.equal(bodies.length, Object.keys(pages).length + 1, "includes Projects");
   const shapes = new Set(bodies.map((m) => m[0].replace(/\s+/g, "")));
-  assert.equal(shapes.size, 7, "no two pages share a drawing");
+  assert.equal(shapes.size, bodies.length, "no two pages share a drawing");
   for (const [body, name] of bodies.map((m) => [m[0], m[1]])) {
     assert.match(body, /page-hero-art-flow/, `${name} needs one accent stroke`);
     assert.match(body, /viewBox="0 0 320 320"/, `${name} must share the canvas`);

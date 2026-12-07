@@ -37,6 +37,7 @@ const COLUMNS = [
   {
     heading: "Read",
     links: [
+      { label: "News", href: "/news" },
       { label: "Articles", href: "/articles" },
       { label: "Community guides", href: "/guides" },
       { label: "FAQ", href: "/faq" },

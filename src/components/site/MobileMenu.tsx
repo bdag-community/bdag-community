@@ -14,6 +14,7 @@ import {
   Users,
   Cpu,
   Coins,
+  FileText,
   Newspaper,
   Mail,
 } from "lucide-react";
@@ -34,7 +35,8 @@ const NAV_ICON: Record<string, LucideIcon> = {
   "/community": Users,
   "/mining": Cpu,
   "/staking": Coins,
-  "/articles": Newspaper,
+  "/news": Newspaper,
+  "/articles": FileText,
   "/faq": CircleHelp,
   "/contact": Mail,
 };

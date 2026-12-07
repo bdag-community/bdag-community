@@ -128,3 +128,6 @@ Then sign in at `/admin/sign-in`.
     three explorers, two community mining links, and four miner endpoints.
   - `20260928115848` precise activity ordering and parent titles on asset
     approvals/rejections.
+  - `20261207120000` external News links and a private WebP cover bucket. The
+    authenticated admin role manages drafts. Public reads only see published
+    links and their current covers. Apply this migration before deploying News.

@@ -62,13 +62,24 @@ export const NAV_LINKS = [
   { label: "Community", href: "/community" },
   { label: "Mining", href: "/mining" },
   { label: "Staking", href: "/staking" },
+  { label: "News", href: "/news" },
   { label: "Articles", href: "/articles" },
   { label: "FAQ", href: "/faq" },
   { label: "Contact", href: "/contact" },
 ] as const;
 
+export const EXTERNAL_NEWS_PAGE = {
+  title: "News",
+  subtitle: "BlockDAG in the press",
+  intro: "Explore articles from publishers covering the network and the people building on it.",
+  description: "Independent coverage of the BlockDAG network and its community.",
+  emptyTitle: "No news coverage yet",
+  emptyBody: "External articles will appear here as they’re added.",
+  unavailable: "News is temporarily unavailable. Please check back shortly.",
+} as const;
+
 /** Persistent header action, distinct from the Community navigation link.
- *  Two words: it sits beside eight nav items in a sticky bar, and the long
+ *  Two words: it sits beside the nav items in a sticky bar, and the long
  *  form wrapped or squeezed the row at tablet widths. The section it lands on
  *  keeps the full "Ways to take part" heading. */
 export const HEADER_CTA = {

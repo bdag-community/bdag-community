@@ -23,6 +23,9 @@ test("every admin area has its own view", () => {
   for (const file of [
     "../src/app/(admin)/admin/page.tsx",
     "../src/app/(admin)/admin/articles/page.tsx",
+    "../src/app/(admin)/admin/external-news/page.tsx",
+    "../src/app/(admin)/admin/external-news/new/page.tsx",
+    "../src/app/(admin)/admin/external-news/[id]/page.tsx",
     "../src/app/(admin)/admin/projects/page.tsx",
     "../src/app/(admin)/admin/inbox/page.tsx",
     "../src/app/(admin)/admin/suggestions/page.tsx",
@@ -38,6 +41,7 @@ test("the nav is signed-in chrome and grants nothing", () => {
   for (const href of [
     "/admin",
     "/admin/articles",
+    "/admin/external-news",
     "/admin/projects",
     "/admin/inbox",
     "/admin/suggestions",
@@ -53,6 +57,8 @@ test("the nav is signed-in chrome and grants nothing", () => {
 test("every area page gates itself before reading", () => {
   for (const [file, query] of [
     ["../src/app/(admin)/admin/articles/page.tsx", "listAllArticles()"],
+    ["../src/app/(admin)/admin/external-news/page.tsx", "listExternalNewsAdminItems()"],
+    ["../src/app/(admin)/admin/external-news/[id]/page.tsx", "getExternalNewsAdminItem(id)"],
     ["../src/app/(admin)/admin/projects/page.tsx", "listAllProjects()"],
     [
       "../src/app/(admin)/admin/inbox/page.tsx",
@@ -72,6 +78,20 @@ test("every area page gates itself before reading", () => {
     );
     assert.match(source, /robots: \{ index: false, follow: false \}/);
   }
+});
+
+test("the external News editor uses the external link fields and preserves article navigation", () => {
+  const list = read("../src/app/(admin)/admin/external-news/page.tsx");
+  const create = read("../src/app/(admin)/admin/external-news/new/page.tsx");
+  const form = read("../src/components/admin/ExternalNewsForm.tsx");
+  assert.match(list, /href="\/news"/);
+  assert.match(create, /await requireAdmin\(\)/);
+  assert.match(nav, /label: "Articles"[\s\S]+?"\/admin\/news"/);
+  for (const field of ["title", "article_url", "summary", "cover", "cover_alt", "is_published"]) {
+    assert.ok(form.includes(`name="${field}"`), `News editor must submit ${field}`);
+  }
+  assert.match(form, /updateExternalNewsAction\.bind\(null, item\.id\)/);
+  assert.match(form, /\/api\/external-news\/cover\//);
 });
 
 test("the dashboard routes attention instead of hosting the work", () => {
