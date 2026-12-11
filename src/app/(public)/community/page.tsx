@@ -18,6 +18,7 @@ import { SuggestionDisclosure } from "@/components/community/SuggestionDisclosur
 import { NodesPanel } from "@/components/mining/NodesPanel";
 import { getLatestRelease } from "@/lib/releases";
 import { getInfrastructureDirectory } from "@/lib/infrastructure";
+import { publicRpcDefinitions } from "@/lib/chain/rpc-visibility";
 import {
   CHAIN,
   CHANNELS,
@@ -261,7 +262,7 @@ export default async function CommunityPage() {
             </h2>
             <p className="body">{NODES_SECTION.compactSub}</p>
           </Reveal>
-          <NodesPanel variant="compact" initialDefinitions={infrastructure.rpcs} />
+          <NodesPanel variant="compact" initialDefinitions={publicRpcDefinitions(infrastructure.rpcs)} />
         </div>
       </Section>
 

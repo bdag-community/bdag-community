@@ -76,7 +76,7 @@ export type NodesPanelProps = {
  * links, per the NODES `linkable` contract.
  *
  * Both variants start with server-rendered directory definitions, then use
- * the snapshot definitions after the first probe. Every known endpoint has a
+ * the snapshot definitions after the first probe. Each listed endpoint has a
  * row. The flagged one is never dropped for being
  * inconvenient and a fork is never zero-suppressed: if the compact strip is
  * the only board a reader sees, it still has to tell them the fork is out

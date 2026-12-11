@@ -1,5 +1,6 @@
 import { NODES_POLL_S } from "@/lib/chain/cadence";
 import { getNodesStatus } from "@/lib/chain/nodes";
+import { publicRpcDefinitions } from "@/lib/chain/rpc-visibility";
 
 /**
  * GET /api/nodes — live status + fork detection for the public RPC
@@ -18,7 +19,10 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const snapshot = await getNodesStatus();
-  return Response.json(snapshot, {
+  const definitions = publicRpcDefinitions(snapshot.definitions);
+  const publicIds = new Set(definitions.map(({ id }) => id));
+  const nodes = snapshot.nodes.filter(({ id }) => publicIds.has(id));
+  return Response.json({ ...snapshot, definitions, nodes }, {
     headers: { "Cache-Control": `public, s-maxage=${NODES_POLL_S}, stale-while-revalidate=60` },
   });
 }
