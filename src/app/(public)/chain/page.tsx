@@ -30,6 +30,7 @@ import {
 } from "@/lib/content/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getInfrastructureDirectory } from "@/lib/infrastructure";
+import { publicRpcDefinitions } from "@/lib/chain/rpc-visibility";
 import { breadcrumbSchema, chainSchema } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = {
@@ -253,7 +254,7 @@ export default async function ChainPage() {
           </Reveal>
           {/* The panel renders the latency bars, the freshness line and the
               flagged-endpoint note itself. Do not add a second set here. */}
-          <NodesPanel variant="full" initialDefinitions={infrastructure.rpcs} />
+          <NodesPanel variant="full" initialDefinitions={publicRpcDefinitions(infrastructure.rpcs)} />
           <p className="caption">{CHAIN_PAGE.nodes.credit}</p>
         </div>
       </Section>

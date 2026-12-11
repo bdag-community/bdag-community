@@ -37,7 +37,7 @@ export const SITE = {
 export const META_DESCRIPTIONS = {
   home: "The community that has run BlockDAG Network since Genesis. Live chain readings, mining, staking, and the canonical endpoints for chain ID 1404.",
   chain:
-    "BlockDAG read live: block interval, how full the blocks are, who produces them, and every public RPC node checked from here, plus what we cannot tell you.",
+    "BlockDAG read live: block interval, how full the blocks are, who produces them, and live checks of public RPC nodes, plus what we cannot tell you.",
   community:
     "Node operators, miners, stakers and builders keeping BlockDAG Network running. What we stand for, where we talk, and the ways you can take part.",
   mining:
@@ -485,11 +485,11 @@ export const NODES: readonly NodeDef[] = [
 export const NODES_SECTION = {
   eyebrow: "Nodes",
   title: "Public RPC nodes, checked live",
-  sub: "Every known public BlockDAG RPC node, probed from this site with fork detection: an endpoint can claim chain ID 1404 and still serve the wrong chain. The block hashes give it away. A node that is merely behind still agrees on every block it has, and is marked behind, not fork.",
+  sub: "Public BlockDAG RPC nodes checked for sync and fork status. An endpoint can claim chain ID 1404 and still serve the wrong chain. Comparing block hashes helps distinguish a fork from a node that is still catching up.",
   /** Corrected: the probe cache in lib/chain/nodes.ts has a 20-second TTL. */
   refreshNote: "rechecks every 20 seconds",
   /** The one-line stand-in for `sub` where the board renders compact. */
-  compactSub: "Live status of every public RPC endpoint, including the flagged one.",
+  compactSub: "Live status of listed public RPC endpoints, including the flagged one.",
   fullDetail: { label: "Full node detail", href: "/chain#nodes" },
   /**
    * The node card's own vocabulary, which was typed into <NodesPanel> rather
@@ -1173,8 +1173,8 @@ export const CHAIN_PAGE = {
 
   nodes: {
     eyebrow: "Read the chain",
-    title: "Every public RPC node, checked from here",
-    sub: "An endpoint can answer with chain ID 1404 and still serve a different chain. We probe each known public endpoint from this site's server and compare its block history with the independently agreed head. Your browser never touches these endpoints, least of all the flagged one.",
+    title: "Public RPC nodes, checked live",
+    sub: "An endpoint can answer with chain ID 1404 and still serve a different chain. Our server compares each listed endpoint's block history with the independently agreed head.",
     latencyTitle: "Response time",
     /** The RPC list came from a community member's aggregation work, and
      *  the section says so (2026-08-13). The name is their handle, spelled

@@ -312,7 +312,7 @@ test("the RMS and WelshDAG RPCs share one live board on Community and Mining", (
 
   for (const page of [community, mining]) {
     assert.match(page, /id="nodes"/);
-    assert.match(page, /<NodesPanel variant="compact" initialDefinitions=\{infrastructure\.rpcs\} \/>/);
+    assert.match(page, /<NodesPanel variant="compact" initialDefinitions=\{publicRpcDefinitions\(infrastructure\.rpcs\)\} \/>/);
   }
 });
 
