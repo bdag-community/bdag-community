@@ -13,6 +13,7 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { Disclaimer } from "@/components/site/Disclaimer";
 import { NodesPanel } from "@/components/mining/NodesPanel";
 import { getInfrastructureDirectory } from "@/lib/infrastructure";
+import { publicRpcDefinitions } from "@/lib/chain/rpc-visibility";
 import {
   COMMUNITY_MINER_SELLER,
   META_DESCRIPTIONS,
@@ -365,7 +366,7 @@ export default async function MiningPage() {
             <p className="body">{NODES_SECTION.compactSub}</p>
           </Reveal>
           {/* Renders its own "Full node detail →" link to /chain#nodes. */}
-          <NodesPanel variant="compact" initialDefinitions={infrastructure.rpcs} />
+          <NodesPanel variant="compact" initialDefinitions={publicRpcDefinitions(infrastructure.rpcs)} />
         </div>
       </Section>
 
