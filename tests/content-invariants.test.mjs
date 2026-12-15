@@ -693,8 +693,10 @@ test("the release page is discoverable without changing the primary navigation",
   const page = read("../src/app/(public)/releases/page.tsx");
   const footer = read("../src/components/site/Footer.tsx");
   const sitemap = read("../src/app/sitemap.ts");
-  assert.match(page, /getLatestRelease\(\)/);
-  assert.match(page, /getReleaseHistory\(\)/);
+  assert.match(page, /getReleaseCatalog\(\)/);
+  assert.match(page, /latest\.installer\.downloads/);
+  assert.match(page, /latest\.verification\.signature/);
+  assert.match(page, /download\.digest/);
   assert.match(page, /copy\.unavailable/);
   assert.match(footer, /href: RELEASES_PAGE\.href/);
   assert.match(sitemap, /new URL\(RELEASES_PAGE\.href, SITE\.url\)/);
@@ -837,8 +839,10 @@ test("the agent brief is generated, and never asks for a secret", () => {
   // The miner and the pool belong to the MINING scope only. A node operator
   // who never intends to mine must not be handed a worksheet asking for a MAC
   // address and a payout wallet.
-  const nodeOnly = lib.slice(lib.indexOf('mining\n    ? `'), lib.indexOf(': ""'));
-  assert.match(nodeOnly, /MAC address/, "the miner worksheet is inside the mining branch");
+  const worksheetStart = lib.indexOf('mining\n    ? `');
+  assert.ok(worksheetStart >= 0);
+  const miningWorksheet = lib.slice(worksheetStart, lib.indexOf(': ""', worksheetStart));
+  assert.match(miningWorksheet, /MAC address/, "the miner worksheet is inside the mining branch");
   assert.match(lib, /scope === "mining"/);
   assert.match(lib, /Running a node needs no key material at all/);
   // Next requires route segment config to be a static literal. `export const

@@ -55,9 +55,10 @@ values below as the ones they intend to use.
 3. Use a published stable release for the host's Linux architecture. Download
    its runtime archive and matching SHA-256 file from the same GitHub release.
    Verify the archive against the public checksum before extracting it.
-   Verify the corresponding source archive in the same way before reading its
-   installation instructions. Compare each computed SHA-256 to the digest for
-   that exact filename.
+   Check the source ZIP against its SHA-256 file or the GitHub asset digest
+   for that exact filename before reading the installation instructions.
+   For signed releases, independently confirm the public key fingerprint,
+   verify the signature on the release manifest and check the listed files.
 4. If an archive, checksum, installation prerequisite or matching instruction
    is missing, or verification fails, stop and record the reason. Preserve existing databases,
    backups and configuration.
@@ -75,7 +76,9 @@ values below as the ones they intend to use.
 - Community downloads: https://bdag.community/releases
 - GitHub Releases: ${RELEASE_INDEX_URL}
 - Release notes and assets: ${releaseUrl}
-- Current release when this file was generated: ${version}
+- Current release when this file was generated: ${version}${
+    release?.installer ? `\n- Matching Bdagrig installer: ${release.installer.url}` : ""
+  }
 
 Confirm the release on GitHub before selecting an archive. In the corresponding
 source archive, use the stack README at \`projects/stack/README.md\` if included.
@@ -140,7 +143,7 @@ ${
   }. Stop
    here if any are missing.
 2. **Fetch and verify the release.** Verify the archive and source against their
-   SHA-256 files, then use the release's instructions for the selected profile.
+   SHA-256 checksums as described above, then follow the selected profile's instructions.
 3. **Install the selected profile.** Keep ASICs disconnected during sync.
    If the release instructions require an installer or a chain data snapshot,
    obtain it from the documented source and verify it before use.
