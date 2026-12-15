@@ -270,6 +270,20 @@ export const RELEASES_PAGE = {
   notes: "Release notes on GitHub",
   qualification: "What was tested",
   checksum: "SHA-256",
+  githubDigest: "GitHub SHA-256",
+  installer: {
+    title: "Bdagrig installer",
+    label: "Bdagrig",
+    detail: "If the release instructions call for Bdagrig, choose the installer for the same Linux architecture as your Stack archive.",
+    notes: "Installer release notes on GitHub",
+  },
+  verification: {
+    title: "Verify the release",
+    detail: "Confirm the public key fingerprint with the maintainers through a separate channel. Follow the release notes to verify the signed manifest and check your downloads before installing.",
+    manifest: "Release manifest",
+    signature: "Signature",
+    key: "Public key",
+  },
   downloads: {
     amd64: { title: "Linux AMD64", detail: "For most 64-bit Intel and AMD systems.", label: "Download AMD64" },
     arm64: { title: "Linux ARM64", detail: "For 64-bit ARM systems.", label: "Download ARM64" },

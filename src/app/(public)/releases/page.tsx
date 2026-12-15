@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import { OPEN_SOURCE, RELEASES_PAGE as copy } from "@/lib/content/site";
-import { getLatestRelease, getReleaseHistory } from "@/lib/releases";
+import { getReleaseCatalog } from "@/lib/releases";
 
 export const metadata: Metadata = {
   title: copy.title,
@@ -23,7 +23,7 @@ const date = new Intl.DateTimeFormat("en-GB", {
 const textLink = "focus-ring inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-accent-soft hover:text-on-surface";
 
 export default async function ReleasesPage() {
-  const [latest, history] = await Promise.all([getLatestRelease(), getReleaseHistory()]);
+  const { latest, history } = await getReleaseCatalog();
   const past = history?.filter(({ tag }) => tag !== latest?.tag);
 
   return (
@@ -56,22 +56,63 @@ export default async function ReleasesPage() {
             <>
               {latest.downloads.length > 0 ? (
                 <ul className="grid gap-4 md:grid-cols-3">
-                  {latest.downloads.map(({ kind, url, checksumUrl }) => (
-                    <li key={kind} className="flex min-w-0 flex-col items-start gap-3 rounded-xl border border-border/70 bg-base-void/40 p-4 sm:p-5">
-                      <h3 className="h4">{copy.downloads[kind].title}</h3>
-                      <p className="body-sm flex-1">{copy.downloads[kind].detail}</p>
+                  {latest.downloads.map((download) => (
+                    <li key={download.kind} className="flex min-w-0 flex-col items-start gap-3 rounded-xl border border-border/70 bg-base-void/40 p-4 sm:p-5">
+                      <h3 className="h4">{copy.downloads[download.kind].title}</h3>
+                      <p className="body-sm flex-1">{copy.downloads[download.kind].detail}</p>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <Button href={url} leadingIcon={<Download className="size-4 shrink-0" aria-hidden />}>
-                          {copy.downloads[kind].label}
+                        <Button href={download.url} leadingIcon={<Download className="size-4 shrink-0" aria-hidden />}>
+                          {copy.downloads[download.kind].label}
                         </Button>
-                        <a href={checksumUrl} className={textLink} aria-label={`${copy.downloads[kind].title} ${copy.checksum}`}>
-                          {copy.checksum}
-                        </a>
+                        {"checksumUrl" in download && (
+                          <a href={download.checksumUrl} className={textLink} aria-label={`${copy.downloads[download.kind].title} ${copy.checksum}`}>
+                            {copy.checksum}
+                          </a>
+                        )}
                       </div>
+                      {"digest" in download && (
+                        <p className="body-sm max-w-full">
+                          {copy.githubDigest}
+                          <code className="mt-1 block select-all break-all text-xs">{download.digest}</code>
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>
               ) : <p className="body-sm">{copy.assetsUnavailable}</p>}
+              {latest.installer && (
+                <section aria-labelledby="installer-title" className="border-t border-border/60 pt-5">
+                  <h3 id="installer-title" className="h4">{copy.installer.title} {latest.version}</h3>
+                  <p className="body-sm mt-2 max-w-[76ch]">{copy.installer.detail}</p>
+                  <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+                    {latest.installer.downloads.map(({ kind, url, checksumUrl }) => (
+                      <li key={kind} className="flex flex-wrap items-center gap-x-4">
+                        <Button href={url} variant="ghost" leadingIcon={<Download className="size-4" aria-hidden />}>
+                          {copy.installer.label} {copy.downloads[kind].title}
+                        </Button>
+                        <a href={checksumUrl} className={textLink} aria-label={`${copy.installer.label} ${copy.downloads[kind].title} ${copy.checksum}`}>
+                          {copy.checksum}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a href={latest.installer.url} target="_blank" rel="noopener noreferrer" className={textLink}>
+                    {copy.installer.notes}
+                    <ArrowUpRight className="size-4" aria-hidden />
+                  </a>
+                </section>
+              )}
+              {latest.verification && (
+                <section aria-labelledby="verification-title" className="border-t border-border/60 pt-5">
+                  <h3 id="verification-title" className="h4">{copy.verification.title}</h3>
+                  <p className="body-sm mt-2 max-w-[76ch]">{copy.verification.detail}</p>
+                  <div className="flex flex-wrap gap-x-6">
+                    <a className={textLink} href={latest.verification.manifest}>{copy.verification.manifest}</a>
+                    <a className={textLink} href={latest.verification.signature}>{copy.verification.signature}</a>
+                    <a className={textLink} href={latest.verification.key}>{copy.verification.key}</a>
+                  </div>
+                </section>
+              )}
               {latest.qualification && (
                 <aside className="rounded-xl border border-border/70 bg-elevated/40 p-4 sm:p-5">
                   <h3 className="h4">{copy.qualification}</h3>
