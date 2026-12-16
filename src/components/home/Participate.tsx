@@ -129,7 +129,7 @@ export function Participate() {
                 <p className="label-caps text-on-surface-variant">
                   {STAKING_SECTION.contractLabel}
                 </p>
-                <CopyRef value={CHAIN.stakingContract} label="staking contract" />
+                <CopyRef value={CHAIN.stakingV2Contract} label={STAKING_SECTION.contractLabel} />
               </div>
               <Button
                 href={STAKING_SECTION.more.href}

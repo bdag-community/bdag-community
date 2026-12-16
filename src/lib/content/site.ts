@@ -43,7 +43,7 @@ export const META_DESCRIPTIONS = {
   mining:
     "Mine BlockDAG with an X30 or X100 ASIC. How proof of work secures the chain, where devices come from, and what to verify before you start.",
   staking:
-    "Follow the launch of the new Mainnet staking site and contract, including plans for Legacy withdrawals and Staking V2.",
+    "Find Legacy withdrawals and Staking V2 on BlockDAG Mainnet, chain ID 1404.",
   faq: "Straight answers on the canonical chain, endpoints, mining safety, staking status, rewards, and where this site's numbers come from.",
   news: "Network updates, incidents, decisions and milestones from the people operating BlockDAG Network, written in the open by the community that runs it.",
   projects:
@@ -123,10 +123,9 @@ export const CHAIN = {
    * constant, or the day the chain raises the limit the dial starts lying.
    */
   blockGasLimit: 45_000_000,
-  /** Native staking contract (source: community rebuild, app/lib/web3.ts). */
-  stakingContract: "0x08Bd519F611556dC148e7BfFE8d6f078F23a8EF7",
-  /** Registered staking pools. */
-  stakingPools: [
+  legacyStakingContract: "0x08Bd519F611556dC148e7BfFE8d6f078F23a8EF7",
+  stakingV2Contract: "0x1000000000000000000000000000000000000020",
+  legacyStakingPools: [
     "0x82738c690ef80b2463346a17d988e2324058e9b8",
     "0x4be5b1a9100cf96dea7cca4109051ba015d56580",
     "0xd5f8df0a60bc1ff4636250b2a2dff319bf79b1f5",
@@ -667,10 +666,7 @@ export const STAKING_SECTION = {
   title: "Participation is not only hardware",
   body:
     "We want to encourage participation on BDAG not just through mining but through staking: a native staking reward mechanism built directly on chain. Variable rewards, non-custodial, no fixed return promised.",
-  /** Above the contract address on the home card. Deliberately the same words
-   *  as STAKING_PAGE.facts.contractLabel — it is the same fact, and the two
-   *  surfaces should not describe it differently. */
-  contractLabel: "Native staking contract",
+  contractLabel: "Staking V2 contract",
   more: { label: "How staking works", href: "/staking" },
 } as const;
 
@@ -1546,11 +1542,13 @@ export const STAKING_PAGE = {
   title: "Staking",
   subtitle: "Back the network with stake, no hardware required.",
   intro:
-    "Staking will let anyone help secure BlockDAG and earn native rewards. The mechanism lives entirely on chain: epochs, pools, and reward distribution are contract logic, not promises.",
+    "Stake BDAG with a mining pool to earn a share of its rewards. The staking mechanism lives entirely on chain, including pools, reward distribution and epoch timing.",
   status: {
-    title: "A new way to stake, coming soon",
-    body: "We are building a new staking page with a new contract behind it. The release addresses the issues in the current contract and includes a way out of it, so you will be able to unstake, then stake on the new contract and earn rewards going forward. We will announce it here when it is ready.",
-    meanwhile: "You can view the Legacy staking contract and registered pools in the explorer.",
+    title: "Legacy withdrawals and Staking V2",
+    body: "Both paths use BlockDAG Mainnet, chain ID 1404. Existing stakes stay in the Legacy contract. To withdraw, unstake, wait for release, then claim your BDAG back to your wallet.",
+    v2: "Use Staking V2 to choose a pool and stake BDAG. A new V2 stake starts a fresh bonding period, including when you restake BDAG you claimed from Legacy.",
+    legacyCta: { label: "Withdraw from Legacy", href: "https://staking.bdag.community/legacy" },
+    v2Cta: { label: "Explore Staking V2 pools", href: "https://staking.bdag.community/pools" },
   },
   honest: {
     title: "What we will and won't tell you",
@@ -1562,8 +1560,9 @@ export const STAKING_PAGE = {
   },
   facts: {
     title: "On-chain facts",
-    contractLabel: "Native staking contract",
-    poolsLabel: "Registered staking pools",
+    legacyContractLabel: "Legacy staking contract",
+    v2ContractLabel: STAKING_SECTION.contractLabel,
+    poolsLabel: "Legacy staking pools",
   },
   how: {
     title: "How the contract works",
@@ -1744,14 +1743,14 @@ export const FAQ_PAGE = {
     },
     {
       id: "can-i-stake",
-      q: "Can I stake right now?",
-      a: "You can try Staking V2 today on Community Testnet, including choosing a pool, staking, unstaking and claiming. Check the staking page for updates on the new Mainnet staking site.",
-      more: { label: "Read the staking status", href: "/staking" },
+      q: "Where do I stake or withdraw?",
+      a: "On BlockDAG Mainnet, chain ID 1404, use Legacy for existing positions and Staking V2 for new deposits. You can also try staking on Community Testnet with test BDAG.",
+      more: { label: "See the staking paths", href: "/staking" },
     },
     {
       id: "legacy-staking-withdrawals",
       q: "What happens to my existing Legacy stake?",
-      a: "Under the Mainnet rollout plan, Legacy V1 keeps its current contract on chain ID 1404. To withdraw, unstake, wait for the existing unbonding period and claim your available BDAG back to your wallet. If you choose to stake in the separate V2 contract, that starts a fresh bonding period.",
+      a: "Legacy positions stay in the original contract on Mainnet, chain ID 1404. To withdraw, unstake, wait for the existing unbonding period and claim your available BDAG back to your wallet. A new stake in the separate V2 contract starts a fresh bonding period.",
       long: [
         "We tested both flows on the same Community Testnet, including a complete unstake and claim from each contract. The platform shows when each withdrawal becomes available.",
       ],
