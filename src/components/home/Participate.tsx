@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
+import { StakingButton } from "@/components/site/StakingButton";
 import { Button } from "@/components/ui/Button";
 import { CopyRef } from "@/components/ui/CopyRef";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
@@ -131,20 +132,16 @@ export function Participate() {
                 </p>
                 <CopyRef value={CHAIN.stakingV2Contract} label={STAKING_SECTION.contractLabel} />
               </div>
-              <Button
-                href={STAKING_SECTION.more.href}
-                variant="ghost"
-                className="mt-auto"
-                trailingIcon={
-                  <ArrowRight
-                    className="size-4 transition-transform group-hover:translate-x-0.5"
-                    strokeWidth={2}
-                    aria-hidden
-                  />
-                }
-              >
-                {STAKING_SECTION.more.label}
-              </Button>
+              <div className="mt-auto flex flex-wrap gap-3">
+                <StakingButton destination="home" />
+                <Button
+                  href={STAKING_SECTION.more.href}
+                  variant="ghost"
+                  trailingIcon={<ArrowRight className="size-4" aria-hidden />}
+                >
+                  {STAKING_SECTION.more.label}
+                </Button>
+              </div>
             </Card>
           </RevealItem>
 
