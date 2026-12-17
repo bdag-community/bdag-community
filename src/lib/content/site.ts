@@ -43,7 +43,7 @@ export const META_DESCRIPTIONS = {
   mining:
     "Mine BlockDAG with an X30 or X100 ASIC. How proof of work secures the chain, where devices come from, and what to verify before you start.",
   staking:
-    "Find Legacy withdrawals and Staking V2 on BlockDAG Mainnet, chain ID 1404.",
+    "Choose a Staking V2 pool, manage your BDAG in Portfolio or withdraw a Legacy stake on BlockDAG Mainnet, chain ID 1404.",
   faq: "Straight answers on the canonical chain, endpoints, mining safety, staking status, rewards, and where this site's numbers come from.",
   news: "Network updates, incidents, decisions and milestones from the people operating BlockDAG Network, written in the open by the community that runs it.",
   projects:
@@ -1540,22 +1540,24 @@ export const MINING_PAGE = {
 export const STAKING_PAGE = {
   eyebrow: "Staking",
   title: "Staking",
-  subtitle: "Back the network with stake, no hardware required.",
+  subtitle: "Staking V2 is live on Mainnet",
   intro:
-    "Stake BDAG with a mining pool to earn a share of its rewards. The staking mechanism lives entirely on chain, including pools, reward distribution and epoch timing.",
+    "Stake BDAG with a mining pool to share in its block rewards. Track your stake, rewards and withdrawals in your portfolio.",
   status: {
-    title: "Legacy withdrawals and Staking V2",
-    body: "Both paths use BlockDAG Mainnet, chain ID 1404. Existing stakes stay in the Legacy contract. To withdraw, unstake, wait for release, then claim your BDAG back to your wallet.",
-    v2: "Use Staking V2 to choose a pool and stake BDAG. A new V2 stake starts a fresh bonding period, including when you restake BDAG you claimed from Legacy.",
+    title: "Have a Legacy stake?",
+    legacyLink: "How to withdraw a Legacy stake",
+    body: "Your original stake stays in the Legacy contract on BlockDAG Mainnet, chain ID 1404. To withdraw, unstake, wait for release, then claim your BDAG back to your wallet.",
+    v2: "You can stay on the same network. If you choose to stake those funds in V2, a fresh bonding period begins.",
     legacyCta: { label: "Withdraw from Legacy", href: "https://staking.bdag.community/legacy" },
-    v2Cta: { label: "Explore Staking V2 pools", href: "https://staking.bdag.community/pools" },
+    v2Cta: { label: "Explore V2 pools", href: "https://staking.bdag.community/pools" },
+    portfolioCta: { label: "View portfolio", href: "https://staking.bdag.community/portfolio" },
   },
   honest: {
-    title: "What we will and won't tell you",
+    title: "Before you stake",
     points: [
-      "Rewards are variable. No fixed return is promised. Anyone quoting you a guaranteed APY on this network is not speaking for it.",
-      "Staking is non-custodial by design: staking and unstaking are wallet-signed actions, and the contract applies the position lifecycle and cooldown rules.",
-      "Epochs advance on chain, and rewards follow the contract's schedule, not a marketing calendar.",
+      "Rewards vary with your pool’s mining activity. No return is guaranteed. If the pool goes offline, you can still request a withdrawal through the contract.",
+      "You sign staking and withdrawal requests in your wallet. The contract sets the cooldown periods for each step in the staking lifecycle.",
+      "Your stake lives entirely on chain. Check the contract address in your wallet against the one listed below before you sign.",
     ],
   },
   facts: {
@@ -1568,16 +1570,20 @@ export const STAKING_PAGE = {
     title: "How the contract works",
     items: [
       {
-        title: "Sign from your own wallet",
-        body: "Your wallet signs the staking action. The contract receives the stake and records the resulting position.",
+        title: "Choose a pool",
+        body: "Compare the mining pools in Staking V2. Your share of rewards depends on your stake and the eligible blocks your pool mines.",
       },
       {
-        title: "Stake goes into a pool",
-        body: "A stake enters a registered pool through the native contract. The minimum is enforced on chain.",
+        title: "Review and sign",
+        body: "Choose how much to stake and review the bonding period. Check the amount and network fee in your wallet before signing.",
       },
       {
-        title: "Earn each epoch",
-        body: "Rewards accrue per epoch under the on-chain schedule. Claims and unstaking follow the contract's current rules.",
+        title: "Track rewards in your portfolio",
+        body: "Rewards accrue as your pool earns blocks. Eligible staking rewards give you voting power in the next epoch.",
+      },
+      {
+        title: "Withdraw in two steps",
+        body: "Request an unstake in your portfolio. Once the applicable bonding and unbonding periods have passed, return to claim the released BDAG.",
       },
     ],
   },
@@ -1744,7 +1750,7 @@ export const FAQ_PAGE = {
     {
       id: "can-i-stake",
       q: "Where do I stake or withdraw?",
-      a: "On BlockDAG Mainnet, chain ID 1404, use Legacy for existing positions and Staking V2 for new deposits. You can also try staking on Community Testnet with test BDAG.",
+      a: "On BlockDAG Mainnet, chain ID 1404, use Staking V2 for new deposits and your portfolio to manage V2 stakes. Open Legacy to withdraw from the original contract. You can also practise on Community Testnet with test BDAG.",
       more: { label: "See the staking paths", href: "/staking" },
     },
     {
@@ -1776,7 +1782,7 @@ export const FAQ_PAGE = {
         "Variable has a concrete meaning here. Mining and staking pay a per-block reward that the protocol sets and steps down on a fixed schedule, and that reward is split between miners and staking. So the rate is bounded and slowly shrinking rather than open ended, and it is never a promised return.",
         "Any daily or weekly figure you see is a rate illustration, not a guaranteed total. The real amount for a period comes from what the blocks actually produced. The supply and emission answers on this page explain the schedule in more detail.",
       ],
-      more: { label: "What we will and won't tell you", href: "/staking" },
+      more: { label: "What to know before staking", href: "/staking" },
     },
     {
       id: "current-supply",
