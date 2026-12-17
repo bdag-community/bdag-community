@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight, Download } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { COMMUNITY_GUIDES } from "@/lib/content/community-guides";
-import { COMMUNITY_GUIDE_COPY as copy } from "@/lib/content/site";
+import { COMMUNITY_GUIDE_COPY as copy, STAKING_SECTION } from "@/lib/content/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -33,10 +33,15 @@ export default async function GuidePage({ params }: Props) {
     <Section as="article" aria-labelledby="guide-title" className="py-10 sm:py-16">
       <Link href="/guides" className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded text-sm text-accent-soft"><ArrowLeft className="size-4" aria-hidden />{copy.back}</Link>
       <header className="mt-7 max-w-4xl">
-        <p className="eyebrow mb-4">{copy.planned}</p>
+        <p className="eyebrow mb-4">{copy.edition}</p>
         <h1 id="guide-title" className="h1">{guide.title}</h1>
         <p className="body mt-5">{guide.description}</p>
-        <p className="mt-4 text-sm leading-relaxed text-on-surface-variant">{copy.notice}</p>
+        <p className="mt-4 text-sm leading-relaxed text-on-surface-variant">
+          {copy.notice}{" "}
+          <Link href={STAKING_SECTION.more.href} className="focus-ring rounded text-accent-soft underline underline-offset-4">
+            {STAKING_SECTION.more.label}
+          </Link>
+        </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button href={guide.pdf} target="_blank" rel="noopener noreferrer" trailingIcon={<ArrowUpRight className="size-4" aria-hidden />}>{copy.openPdf}<span className="sr-only">{copy.newTab}</span></Button>
           <Button href={guide.pdf} download variant="ghost" leadingIcon={<Download className="size-4" aria-hidden />}>{copy.downloadPdf}</Button>

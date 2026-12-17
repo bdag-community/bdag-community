@@ -1,9 +1,10 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, FileText } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { COMMUNITY_GUIDES } from "@/lib/content/community-guides";
-import { COMMUNITY_GUIDE_COPY as copy } from "@/lib/content/site";
+import { COMMUNITY_GUIDE_COPY as copy, STAKING_SECTION } from "@/lib/content/site";
 
 export const metadata: Metadata = {
   title: copy.title,
@@ -16,7 +17,12 @@ export default function GuidesPage() {
       <p className="eyebrow mb-4">{copy.eyebrow}</p>
       <h1 id="guides-title" className="h1">{copy.title}</h1>
       <p className="body mt-5 max-w-[62ch]">{copy.intro}</p>
-      <p className="mt-5 max-w-[68ch] text-sm leading-relaxed text-on-surface-variant">{copy.notice}</p>
+      <p className="mt-5 max-w-[68ch] text-sm leading-relaxed text-on-surface-variant">
+        {copy.notice}{" "}
+        <Link href={STAKING_SECTION.more.href} className="focus-ring rounded text-accent-soft underline underline-offset-4">
+          {STAKING_SECTION.more.label}
+        </Link>
+      </p>
       <div className="mt-12 grid gap-6 lg:grid-cols-3">
         {COMMUNITY_GUIDES.map((guide) => (
           <article key={guide.slug} className="flex flex-col rounded-2xl border border-border bg-container/60 p-6 sm:p-8">

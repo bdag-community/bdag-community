@@ -95,8 +95,9 @@ test("staking copy defers exit timing and custody mechanics to the contract", ()
       "the live staking contract applies lifecycle and cooldown rules; the site must not imply instant exit or wallet custody.",
     );
   }
-  assert.match(staking, /lifecycle/i);
-  assert.match(staking, /cooldown/i);
+  assert.match(staking, /bonding/i);
+  assert.match(staking, /unbonding/i);
+  assert.match(staking, /claim/i);
 });
 
 test("community copy makes no unverified geographic reach claim", () => {
@@ -881,88 +882,57 @@ test("the agent brief is generated, and never asks for a secret", () => {
   assert.match(community, /download\n?\s/, "the button downloads");
 });
 
-test("staking launches V2 from the hero and distinguishes rewards from voting epochs", () => {
+test("the V2 walkthrough and claim timing come before Legacy withdrawals", async () => {
+  const { STAKING_PAGE: copy, CHAIN } = await import("../src/lib/content/site.ts");
   const page = read("../src/app/(public)/staking/page.tsx");
-  const copy = objectAt(site, "export const STAKING_PAGE");
-  const hero = page.slice(page.indexOf("<PageHero"), page.indexOf("</PageHero>"));
-  assert.match(copy, /Staking V2 is live on Mainnet/);
-  assert.match(copy, /portfolioCta: \{[^}]*https:\/\/staking\.bdag\.community\/portfolio"/);
-  assert.match(hero, /href=\{STAKING_PAGE\.status\.v2Cta\.href\}/);
-  assert.match(hero, /href=\{STAKING_PAGE\.status\.portfolioCta\.href\}/);
-  assert.match(hero, /href="#legacy"/);
-  assert.match(page, /id="legacy" aria-labelledby="status-heading"/);
-  assert.match(copy, /eligible blocks/);
-  assert.match(copy, /voting power.*next epoch/i);
-  assert.doesNotMatch(copy, /earn each epoch|rewards accrue per epoch|coming soon/i);
+  assert.match(copy.title, /Staking V2/);
+  const positions = ['<PageHero', 'id="how-heading"', 'id="withdrawals"', 'id="legacy"', '<TestnetLink']
+    .map((section) => page.indexOf(section));
+  assert.ok(positions.every((at, i) => at >= 0 && (!i || positions[i - 1] < at)));
+  assert.match(page, /href="#legacy"/);
+  assert.match(page, /value=\{CHAIN\.stakingV2Contract\}/);
+  assert.match(page, /value=\{CHAIN\.legacyStakingContract\}/);
+  assert.ok(page.indexOf("CHAIN.legacyStakingPools") > page.indexOf('id="legacy"'));
+  assert.match(page, /MAINNET_EXPLORER_URL/);
+  assert.equal(CHAIN.legacyStakingContract.toLowerCase(), "0x08bd519f611556dc148e7bffe8d6f078f23a8ef7");
+  assert.equal(CHAIN.stakingV2Contract, "0x1000000000000000000000000000000000000020");
+  const words = JSON.stringify(copy);
+  assert.match(words, /chain ID 1404/);
+  assert.match(words, /0\.001 BDAG/);
+  assert.match(words, /28 days/);
+  assert.match(words, /21 days after the (?:next|current) (?:weekly )?epoch/i);
+  assert.match(words, /voting power.*next epoch/i);
+  assert.match(words, /fresh bonding period/);
+  assert.doesNotMatch(words, /earn each epoch|rewards accrue per epoch|coming soon|staking\.blockdag\.engineering/i);
 });
 
-test("staking leads with separate Mainnet Legacy and V2 paths before it explains staking", () => {
+test("all Mainnet staking actions open the correct destinations in isolated tabs", async () => {
+  const { STAKING_LINKS } = await import("../src/lib/content/site.ts");
   const page = read("../src/app/(public)/staking/page.tsx");
-  const copy = objectAt(site, "export const STAKING_PAGE");
+  const button = read("../src/components/site/StakingButton.tsx");
+  const home = read("../src/components/home/Participate.tsx");
+  for (const [key, path] of Object.entries({ home: "/", pools: "/pools", portfolio: "/portfolio", legacy: "/legacy" })) {
+    assert.equal(STAKING_LINKS[key].href, "https://staking.bdag.community" + path);
+    assert.ok(page.includes('destination="' + key + '"'), key);
+  }
+  assert.equal(STAKING_LINKS.home.label, "View Staking");
+  assert.match(home, /<StakingButton destination="home"/);
+  assert.match(home, /href=\{STAKING_SECTION\.more\.href\}/);
+  assert.match(button, /target="_blank"/);
+  assert.match(button, /rel="noopener noreferrer"/);
+  assert.match(button, /sr-only/);
+  assert.match(button, /ArrowUpRight/);
+});
 
-  const statusCopy = objectAt(copy, "status: {");
-  assert.match(statusCopy, /BlockDAG Mainnet, chain ID 1404/i);
-  assert.match(statusCopy, /unstake, wait for release, then claim/i);
-  assert.match(statusCopy, /fresh bonding period/i);
-  assert.match(statusCopy, /legacyCta: \{[^}]*https:\/\/staking\.bdag\.community\/legacy/);
-  assert.match(statusCopy, /v2Cta: \{[^}]*https:\/\/staking\.bdag\.community\/pools/);
-  assert.doesNotMatch(statusCopy, /coming soon|now live|staking\.blockdag\.engineering/i);
-  assert.match(page, /href=\{STAKING_PAGE\.status\.legacyCta\.href\}/);
-  assert.match(page, /href=\{STAKING_PAGE\.status\.v2Cta\.href\}/);
-  assert.match(site, /legacyStakingContract: "0x08bd519f611556dc148e7bffe8d6f078f23a8ef7"/i);
-  assert.match(site, /stakingV2Contract: "0x1000000000000000000000000000000000000020"/i);
-  assert.match(page, /value=\{CHAIN\.legacyStakingContract\}/);
-  assert.match(page, /value=\{CHAIN\.stakingV2Contract\}/);
-  assert.match(page, /<TestnetLink\b/);
-
-  // Position is the point. It must come before the mechanism sections.
-  const at = (needle) => page.indexOf(needle);
-  assert.ok(at('id="status-heading"') > 0, "the status block renders");
-  assert.ok(
-    at('id="status-heading"') < at('id="honest-heading"'),
-    "status must come before the candour section",
-  );
-  assert.ok(
-    at('id="status-heading"') < at('id="how-heading"'),
-    "status must come before How the contract works",
-  );
-
-  // …and the section that used to read as instructions now names whose
-  // behaviour it describes, so it does not read as a to-do list.
-  assert.match(copy, /title: "How the contract works"/);
-  assert.doesNotMatch(copy, /title: "How it works"/);
-
-  // The old bottom note is gone rather than duplicated.
-  assert.doesNotMatch(copy, /\bnote:/, "the walkthrough note is folded into status");
-  assert.doesNotMatch(page, /Staking walkthrough note/);
-
-  // The reward mechanism itself is still stated as real, because it is.
-  assert.match(copy, /lives entirely on chain/i);
-
-  // Layout: the icon shares the heading row and the paragraphs return to the
-  // card's left padding. The old markup hung every paragraph in a column
-  // beside the icon, which indented the whole body under nothing. The guards
-  // are scoped to the status section so an unrelated future use of the same
-  // utilities elsewhere on the page cannot falsely trip them.
-  const status = page.slice(
-    page.indexOf('aria-labelledby="status-heading"'),
-    page.indexOf('id="honest-heading"'),
-  );
-  assert.match(
-    status,
-    /id="status-heading"[\s\S]{0,240}Coins/,
-    "the status icon lives inside the heading row",
-  );
-  assert.doesNotMatch(
-    status,
-    /<div className="flex items-start gap-3(?![\w./-])/,
-    "body copy no longer hangs in a column beside the icon",
-  );
-  // max-w-none is load-bearing, not decoration: .body and .body-sm bake a
-  // 68ch measure in globals.css, so only an explicit override actually lets
-  // the copy run the card's whole width (2026-08-13).
-  assert.match(status, /className="body max-w-none"/);
-  assert.match(status, /className="body-sm max-w-none"/);
-  const facts = page.slice(at('id="facts-heading"'), at('id="how-heading"'));
-  assert.match(facts, /MAINNET_EXPLORER_URL/);
+test("visitors can find current Mainnet guidance from the original guides and FAQ", async () => {
+  const { COMMUNITY_GUIDE_COPY: guides, FAQ_PAGE, STAKING_SECTION, TESTNET } = await import("../src/lib/content/site.ts");
+  assert.match(guides.notice, /Staking V2 is live/);
+  assert.equal(STAKING_SECTION.more.href, "/staking");
+  for (const route of ["page.tsx", "[slug]/page.tsx"]) {
+    assert.match(read("../src/app/(public)/guides/" + route), /STAKING_SECTION\.more\.href/);
+  }
+  const faq = FAQ_PAGE.items;
+  assert.ok(faq.some(({more}) => more.href === "/staking#withdrawals"));
+  assert.equal(faq.find(({id}) => id === "legacy-staking-withdrawals").more.href, "/staking#legacy");
+  assert.doesNotMatch(TESTNET.intro, /before Mainnet/);
 });
