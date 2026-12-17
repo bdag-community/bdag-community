@@ -43,7 +43,7 @@ export const META_DESCRIPTIONS = {
   mining:
     "Mine BlockDAG with an X30 or X100 ASIC. How proof of work secures the chain, where devices come from, and what to verify before you start.",
   staking:
-    "Choose a Staking V2 pool, manage your BDAG in Portfolio or withdraw a Legacy stake on BlockDAG Mainnet, chain ID 1404.",
+    "Learn how to stake BDAG on Mainnet with Staking V2, compare mining pools, track rewards and see when you can withdraw. Find Legacy withdrawals here too.",
   faq: "Straight answers on the canonical chain, endpoints, mining safety, staking status, rewards, and where this site's numbers come from.",
   news: "Network updates, incidents, decisions and milestones from the people operating BlockDAG Network, written in the open by the community that runs it.",
   projects:
@@ -612,7 +612,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
     when: "8 November 2026",
     approx: false,
     title: "DAO and Staking V2 Mainnet rollout begins",
-    body: "The first Mainnet nodes move to the new release. The release will be made public once those nodes have demonstrated stable operation.",
+    body: "The first Mainnet nodes begin running the release that adds Staking V2 and community governance.",
   },
 ] as const;
 
@@ -624,7 +624,7 @@ export const TIMELINE_SECTION = {
   now: {
     when: "Today",
     title: "Exchange listings are next",
-    body: "Once the DAO and Staking V2 upgrade is complete and stable, we’ll start exploring exchange listings. The live readings above show how the chain is progressing today.",
+    body: "Staking V2 is live on Mainnet. The community is preparing to explore exchange listings. The live readings above show how the network is progressing.",
   },
 } as const;
 
@@ -663,9 +663,9 @@ export const COMMUNITY_MINER_SELLER = {
 
 export const STAKING_SECTION = {
   eyebrow: "Stake",
-  title: "Participation is not only hardware",
+  title: "Stake BDAG with a mining pool",
   body:
-    "We want to encourage participation on BDAG not just through mining but through staking: a native staking reward mechanism built directly on chain. Variable rewards, non-custodial, no fixed return promised.",
+    "Staking V2 is live on Mainnet. Choose a pool and share in its block rewards without running a miner. Rewards vary with the pool’s activity.",
   contractLabel: "Staking V2 contract",
   more: { label: "How staking works", href: "/staking" },
 } as const;
@@ -1373,7 +1373,7 @@ export const COMMUNITY_PAGE = {
     },
     {
       title: "Stake BDAG",
-      body: "Review the native contract, registered pools, variable rewards, and lifecycle caveats.",
+      body: "Learn how to choose a pool in Staking V2, follow your rewards and withdraw BDAG on Mainnet.",
       href: "/staking",
       cta: "Read about staking",
     },
@@ -1537,55 +1537,85 @@ export const MINING_PAGE = {
  * Staking page
  * ------------------------------------------------------------------------- */
 
+export const STAKING_LINKS = {
+  home: { label: "View Staking", href: "https://staking.bdag.community/" },
+  pools: { label: "Explore V2 pools", href: "https://staking.bdag.community/pools" },
+  portfolio: { label: "View portfolio", href: "https://staking.bdag.community/portfolio" },
+  legacy: { label: "Withdraw from Legacy", href: "https://staking.bdag.community/legacy" },
+} as const;
+
 export const STAKING_PAGE = {
-  eyebrow: "Staking",
-  title: "Staking",
-  subtitle: "Staking V2 is live on Mainnet",
+  title: "Staking V2",
+  subtitle: "Live on BlockDAG Mainnet",
   intro:
-    "Stake BDAG with a mining pool to share in its block rewards. Track your stake, rewards and withdrawals in your portfolio.",
-  status: {
-    title: "Have a Legacy stake?",
-    legacyLink: "How to withdraw a Legacy stake",
-    body: "Your original stake stays in the Legacy contract on BlockDAG Mainnet, chain ID 1404. To withdraw, unstake, wait for release, then claim your BDAG back to your wallet.",
-    v2: "You can stay on the same network. If you choose to stake those funds in V2, a fresh bonding period begins.",
-    legacyCta: { label: "Withdraw from Legacy", href: "https://staking.bdag.community/legacy" },
-    v2Cta: { label: "Explore V2 pools", href: "https://staking.bdag.community/pools" },
-    portfolioCta: { label: "View portfolio", href: "https://staking.bdag.community/portfolio" },
+    "Stake BDAG with a mining pool without running a miner yourself. Your share of the pool’s block rewards adds to the value of your stake.",
+  legacyLink: "Already have a Legacy stake?",
+  newTab: " (opens in a new tab)",
+  how: {
+    title: "How to stake BDAG",
+    intro: "You can compare pools before connecting a wallet. When you’re ready, use BlockDAG Mainnet, chain ID 1404.",
+    items: [
+      {
+        title: "Choose a mining pool",
+        body: "Compare each pool’s activity and the amount staked. The annual rate shown is an estimate, and no return is guaranteed. Your rewards depend on your share of the pool and the eligible blocks it mines.",
+      },
+      {
+        title: "Review your stake",
+        body: "Enter at least 0.001 BDAG and leave some BDAG in your wallet for network fees. Check the pool, amount and contract address before you sign.",
+      },
+      {
+        title: "Track your rewards",
+        body: "Open Portfolio to see how much you’ve staked and earned in each pool. You can leave your rewards staked or withdraw them separately.",
+      },
+      {
+        title: "Unstake, then claim",
+        body: "Request an unstake in Portfolio. The amount you select stops earning. Once it’s ready, choose “Claim released BDAG” and confirm in your wallet.",
+      },
+    ],
   },
-  honest: {
-    title: "Before you stake",
-    points: [
-      "Rewards vary with your pool’s mining activity. No return is guaranteed. If the pool goes offline, you can still request a withdrawal through the contract.",
-      "You sign staking and withdrawal requests in your wallet. The contract sets the cooldown periods for each step in the staking lifecycle.",
-      "Your stake lives entirely on chain. Check the contract address in your wallet against the one listed below before you sign.",
+  timing: {
+    title: "When can I claim?",
+    intro: "Two waiting periods apply on Mainnet. They can overlap. Portfolio shows when your BDAG is ready to claim.",
+    first: {
+      title: "Initial bonding lasts 28 days",
+      body: "Bonding starts with your wallet’s first V2 deposit. You can request an unstake during this time, but you must wait until bonding ends to claim.",
+    },
+    exit: {
+      title: "Unbonding depends on when you unstake",
+      body: "The network runs in weekly periods called epochs. Your withdrawal is scheduled for release 21 days after the current epoch ends.",
+    },
+    example: "If the epoch ends in two days, your withdrawal is scheduled for release in 23 days. You can claim then if bonding has ended and all your other V2 withdrawals are ready.",
+    caution: "Adding a new stake during unbonding can extend the wait. Check Portfolio for the latest release date.",
+  },
+  questions: {
+    title: "About your stake",
+    items: [
+      {
+        q: "What if my pool stops mining?",
+        a: "You can still unstake and claim after the usual waiting periods. The V2 contract holds your BDAG, so you don’t need the pool operator to process a withdrawal. Rewards pause while the pool is offline.",
+      },
+      {
+        q: "How does staking affect my vote?",
+        a: "Eligible staking rewards earned in one epoch give you voting power in the next epoch. That power expires at the end of the voting epoch. You can check it under Voting tokens in the staking app.",
+      },
+      {
+        q: "Can I claim one withdrawal while another is pending?",
+        a: "The contract waits until every pending V2 withdrawal for your wallet is ready. If you unstake again before claiming, the latest release date applies to all of them.",
+      },
     ],
   },
   facts: {
-    title: "On-chain facts",
-    legacyContractLabel: "Legacy staking contract",
+    title: "Check the V2 contract",
+    body: "Match this address to the contract shown in your wallet. Use the staking app to deposit. Never send BDAG directly to this address or to a pool operator.",
     v2ContractLabel: STAKING_SECTION.contractLabel,
-    poolsLabel: "Legacy staking pools",
   },
-  how: {
-    title: "How the contract works",
-    items: [
-      {
-        title: "Choose a pool",
-        body: "Compare the mining pools in Staking V2. Your share of rewards depends on your stake and the eligible blocks your pool mines.",
-      },
-      {
-        title: "Review and sign",
-        body: "Choose how much to stake and review the bonding period. Check the amount and network fee in your wallet before signing.",
-      },
-      {
-        title: "Track rewards in your portfolio",
-        body: "Rewards accrue as your pool earns blocks. Eligible staking rewards give you voting power in the next epoch.",
-      },
-      {
-        title: "Withdraw in two steps",
-        body: "Request an unstake in your portfolio. Once the applicable bonding and unbonding periods have passed, return to claim the released BDAG.",
-      },
-    ],
+  legacy: {
+    title: "Withdraw a Legacy stake",
+    body: "Stakes made before V2 stay in the original contract. Open Legacy with the wallet you used to stake, request an unstake and wait for the release date. If your BDAG is already available, you can claim it straight away.",
+    restake: "Both contracts use the same Mainnet. If you choose to stake your claimed BDAG in V2, select a pool and make a new deposit. Your first V2 stake starts a fresh bonding period.",
+    contractLabel: "Legacy staking contract",
+    poolsLabel: "View Legacy pool addresses",
+    poolLabel: "Legacy pool",
   },
 } as const;
 
@@ -1605,7 +1635,7 @@ export const FAQ_PAGE = {
   title: "FAQ",
   subtitle: "The questions the community answers every week.",
   intro:
-    "Find out how to use the network, try Testnet and follow the rollout of Staking V2 and community governance.",
+    "Learn how to use Staking V2 on Mainnet, try the community platforms on Testnet and take part in governance.",
   items: [
     {
       id: "is-this-official",
@@ -1696,12 +1726,9 @@ export const FAQ_PAGE = {
     {
       id: "is-there-a-god-wallet",
       q: "Is there one god wallet that controls everything?",
-      a: "No. No single address controls the whole network. The blocklist and the staking contract have different owners, and an ordinary account cannot rewrite the rules, change difficulty, create coins, change the reward split, or spend other people's balances. Real consensus changes only happen when miners choose to run new software.",
+      a: "No. Staking V2 and the blocklist have separate administrative roles. Neither role can change mining difficulty, create coins or spend BDAG from your wallet.",
       long: [
-        "The two administrative roles sit at different externally owned accounts, so owning the blocklist does not give anyone control of staking, and neither one can touch mining rules.",
-        "An externally owned account, one with no contract code at the address, does not prove that one person holds one key. It can be operated through multi party signing, a hardware module, or a custodian with multiple approvers. That is a transparency point, not proof of a single controller.",
-        "On the specific claim of a hidden admin that restores itself, a legacy administrator address does sit in two predeploy slots, but both hold zero balance, and its one migration step can only run once at a single preset block, so it cannot re-trigger on later blocks. Ownership is ordinary mutable storage and has already been transferred on-chain once, which is the opposite of something hard coded that needs a new chain to change.",
-        "The concentration of admin power today is real and acknowledged. The answer to it is to transfer those roles to disclosed, timelocked, audited community governance, and to publish the transactions when it happens.",
+        "Each contract limits what its administrators can change. For example, managing the blocklist gives no authority to withdraw a user’s stake. Changes to consensus rules go through the network upgrade process.",
       ],
       more: { label: "See the node board", href: "/chain#nodes" },
     },
@@ -1750,23 +1777,29 @@ export const FAQ_PAGE = {
     {
       id: "can-i-stake",
       q: "Where do I stake or withdraw?",
-      a: "On BlockDAG Mainnet, chain ID 1404, use Staking V2 for new deposits and your portfolio to manage V2 stakes. Open Legacy to withdraw from the original contract. You can also practise on Community Testnet with test BDAG.",
-      more: { label: "See the staking paths", href: "/staking" },
+      a: "On BlockDAG Mainnet, chain ID 1404, use Staking V2 for new deposits. Your portfolio shows your stakes, rewards and withdrawals. Open Legacy to withdraw from the original contract. You can also practise on Community Testnet with test BDAG.",
+      more: { label: "How Staking V2 works", href: "/staking" },
+    },
+    {
+      id: "staking-v2-release",
+      q: "Why do I have to wait after unstaking?",
+      a: "Unstaking starts a waiting period. In Staking V2, your first deposit also has a bonding period. The two can overlap. Check Portfolio for the date you can claim your BDAG.",
+      more: { label: "See how V2 release dates work", href: "/staking#withdrawals" },
     },
     {
       id: "legacy-staking-withdrawals",
       q: "What happens to my existing Legacy stake?",
       a: "Legacy positions stay in the original contract on Mainnet, chain ID 1404. To withdraw, unstake, wait for the existing unbonding period and claim your available BDAG back to your wallet. A new stake in the separate V2 contract starts a fresh bonding period.",
       long: [
-        "We tested both flows on the same Community Testnet, including a complete unstake and claim from each contract. The platform shows when each withdrawal becomes available.",
+        "Use the same wallet and network for both. If a Legacy withdrawal is already available, you can claim it without starting another unstake.",
       ],
-      more: { label: "Read the Legacy and V2 staking guide", href: "/guides/staking-and-dao" },
+      more: { label: "Find Legacy withdrawals", href: "/staking#legacy" },
     },
     {
       id: "staking-pool-offline",
       q: "Can I withdraw my V2 stake if my mining pool goes offline?",
       a: "Yes. Your V2 position is held by the staking contract. You can request an unstake, wait for any applicable bonding and unbonding periods, then claim through the contract even if the pool stops mining. Future rewards depend on the pool producing eligible blocks.",
-      more: { label: "See how V2 withdrawals work", href: "/guides/staking-v2" },
+      more: { label: "See how V2 withdrawals work", href: "/staking#withdrawals" },
     },
     {
       id: "how-to-mine",
@@ -1837,7 +1870,7 @@ export const FAQ_PAGE = {
     {
       id: "buy-on-exchange",
       q: "Can I buy BDAG on an exchange?",
-      a: "The community plans to explore exchange listings once the DAO and Staking V2 upgrade is stable. This site does not endorse venues. If you are checking an existing BDAG market, verify that the venue supports deposits and withdrawals on the community’s Mainnet using the chain page.",
+      a: "The community plans to explore exchange listings. This site does not endorse venues. If you are checking an existing BDAG market, verify that the venue supports deposits and withdrawals on the community’s Mainnet using the chain page.",
       long: [
         "The chain ID check is necessary but not enough, because the forked network also reports chain ID 1404. A venue handling real BDAG should pin fixed checkpoints, the genesis hash, the block 316,002 hash, and a recent community head, and verify them against independent RPCs before crediting deposits or releasing withdrawals.",
         "Whether a specific balance or purchase is safe, and whether you can claim, is a separate question that depends on the venue or the original issuer, not on this community. The exchange warning and the claims answer on this page cover that.",
@@ -2307,10 +2340,10 @@ export const ADMIN_PROJECTS_COPY = {
 
 export const COMMUNITY_GUIDE_COPY = {
   title: "Community guides",
-  description: "Explore the planned Staking V2 and DAO experience: a community guide with FAQs and two visual journeys you can read or download.",
-  eyebrow: "Learn what comes next",
-  intro: "A simple introduction to Staking V2, community governance and the platforms being built around them. Read the guides here or keep a PDF to share.",
-  notice: "These guides describe the planned Mainnet experience. Final launch details will be published with the release.",
+  description: "Read or download the community guide to Staking V2 and the DAO, with answers to common questions and two illustrated walkthroughs.",
+  eyebrow: "Staking and governance",
+  intro: "Explore how staking, voting and community proposals fit together. Read the guides here or download a PDF to share.",
+  notice: "These October 2026 guides describe the original rollout plan. Staking V2 is live on Mainnet.",
   visualJourney: "Visual journey",
   guideAndFaq: "Guide and FAQ",
   page: "page",
@@ -2318,7 +2351,7 @@ export const COMMUNITY_GUIDE_COPY = {
   read: "Read guide",
   readPrefix: "Read ",
   back: "All community guides",
-  planned: "Planned Mainnet experience",
+  edition: "October 2026 edition",
   openPdf: "Open PDF",
   newTab: " (new tab)",
   downloadPdf: "Download PDF",
@@ -2473,7 +2506,7 @@ export const ROUTE_STATES = {
 export const TESTNET = {
   title: "Testnet",
   subtitle: "Try what comes next, together",
-  intro: "Our shared testing ground for Staking V2, community governance and apps built on BlockDAG. Explore the platforms, try the journeys and help us improve them before Mainnet.",
+  intro: "Practise staking with test BDAG, try community governance and test apps built on BlockDAG. Testnet balances and transactions are separate from Mainnet.",
   description: "Connect to BDAG Community Testnet, try Staking V2 and DAO proposals, and find the network configuration and node access steps for chain 1043.",
   notice: "Test BDAG has no monetary value. This is a separate network from Mainnet. Use a dedicated test wallet and never send real BDAG to it.",
   network: {
@@ -2503,7 +2536,7 @@ export const TESTNET = {
   platformsTitle: "Put it to the test",
   platformsIntro: "Both platforms use the same network and account. Every balance, stake and proposal here is for testing.",
   platforms: [
-    { kind: "staking", title: "Staking", tag: "Legacy + Staking V2", body: "Choose a pool, stake test BDAG, follow rewards and try unstaking and claiming. Existing Legacy positions can exit on the same network while your new V2 stake stays separate.", href: "https://testnet-staking.bdag.co/", cta: "Try Staking", detail: "New V2 stakes start their own bonding period. The app reads the waiting periods from the chain." },
+    { kind: "staking", title: "Staking", tag: "Staking V2 + Legacy", body: "Choose a pool, stake test BDAG, follow rewards and try unstaking and claiming. Existing Legacy positions can exit on the same network while your new V2 stake stays separate.", href: "https://testnet-staking.bdag.co/", cta: "Try Staking", detail: "New V2 stakes start their own bonding period. The app reads the waiting periods from the chain." },
     { kind: "development", title: "Development", tag: "Community proposals + DAO", body: "Explore proposals, check earned voting power and try the community review process. Register as a developer, follow decisions and see how accepted work moves forward.", href: "https://testnet-development.bdag.co/", cta: "Try Development", detail: "Voting power comes from eligible rewards. It becomes usable in the following voting epoch and expires when that epoch ends." },
   ],
   operators: {
