@@ -215,7 +215,10 @@ test("the FAQ answers stay inside the site's own claims", () => {
     copy.indexOf('id: "legacy-staking-withdrawals"'),
   );
   assert.match(stakingAnswer, /Community Testnet/);
-  assert.match(stakingAnswer, /new Mainnet staking site/);
+  assert.match(stakingAnswer, /BlockDAG Mainnet, chain ID 1404/);
+  assert.match(stakingAnswer, /Staking V2 for new deposits/);
+  assert.match(stakingAnswer, /portfolio/i);
+  assert.match(stakingAnswer, /Legacy.*withdraw/i);
   assert.match(stakingAnswer, /href: "\/staking"/);
   // Every answer ends at the page that evidences it, as the intro promises.
   const questions = (copy.match(/q: "/g) ?? []).length;
@@ -878,32 +881,39 @@ test("the agent brief is generated, and never asks for a secret", () => {
   assert.match(community, /download\n?\s/, "the button downloads");
 });
 
-test("staking leads with the coming replacement before it explains staking", () => {
+test("staking launches V2 from the hero and distinguishes rewards from voting epochs", () => {
+  const page = read("../src/app/(public)/staking/page.tsx");
+  const copy = objectAt(site, "export const STAKING_PAGE");
+  const hero = page.slice(page.indexOf("<PageHero"), page.indexOf("</PageHero>"));
+  assert.match(copy, /Staking V2 is live on Mainnet/);
+  assert.match(copy, /portfolioCta: \{[^}]*https:\/\/staking\.bdag\.community\/portfolio"/);
+  assert.match(hero, /href=\{STAKING_PAGE\.status\.v2Cta\.href\}/);
+  assert.match(hero, /href=\{STAKING_PAGE\.status\.portfolioCta\.href\}/);
+  assert.match(hero, /href="#legacy"/);
+  assert.match(page, /id="legacy" aria-labelledby="status-heading"/);
+  assert.match(copy, /eligible blocks/);
+  assert.match(copy, /voting power.*next epoch/i);
+  assert.doesNotMatch(copy, /earn each epoch|rewards accrue per epoch|coming soon/i);
+});
+
+test("staking leads with separate Mainnet Legacy and V2 paths before it explains staking", () => {
   const page = read("../src/app/(public)/staking/page.tsx");
   const copy = objectAt(site, "export const STAKING_PAGE");
 
-  // The status card introduces the new interface and contract, the Legacy
-  // exit, and where the announcement will appear before explaining staking.
-  assert.match(copy, /status: \{/, "the status block must exist");
-  assert.match(copy, /coming soon/i, "the new release has not shipped yet");
-  assert.match(
-    copy,
-    /new contract/i,
-    "the contract is new, not only the page",
-  );
-  assert.match(
-    copy,
-    /includes a way out/i,
-    "the exit is attributed to the release, which can actually provide it",
-  );
-  assert.match(
-    copy,
-    /announce it here when it is ready/i,
-    "the announcement channel is this site",
-  );
   const statusCopy = objectAt(copy, "status: {");
-  assert.doesNotMatch(statusCopy, /staking\.blockdag\.engineering|platformCta/);
-  assert.doesNotMatch(page, /STAKING_PAGE\.status\.platformCta/);
+  assert.match(statusCopy, /BlockDAG Mainnet, chain ID 1404/i);
+  assert.match(statusCopy, /unstake, wait for release, then claim/i);
+  assert.match(statusCopy, /fresh bonding period/i);
+  assert.match(statusCopy, /legacyCta: \{[^}]*https:\/\/staking\.bdag\.community\/legacy/);
+  assert.match(statusCopy, /v2Cta: \{[^}]*https:\/\/staking\.bdag\.community\/pools/);
+  assert.doesNotMatch(statusCopy, /coming soon|now live|staking\.blockdag\.engineering/i);
+  assert.match(page, /href=\{STAKING_PAGE\.status\.legacyCta\.href\}/);
+  assert.match(page, /href=\{STAKING_PAGE\.status\.v2Cta\.href\}/);
+  assert.match(site, /legacyStakingContract: "0x08bd519f611556dc148e7bffe8d6f078f23a8ef7"/i);
+  assert.match(site, /stakingV2Contract: "0x1000000000000000000000000000000000000020"/i);
+  assert.match(page, /value=\{CHAIN\.legacyStakingContract\}/);
+  assert.match(page, /value=\{CHAIN\.stakingV2Contract\}/);
+  assert.match(page, /<TestnetLink\b/);
 
   // Position is the point. It must come before the mechanism sections.
   const at = (needle) => page.indexOf(needle);
@@ -940,8 +950,8 @@ test("staking leads with the coming replacement before it explains staking", () 
   );
   assert.match(
     status,
-    /id="status-heading"[\s\S]{0,240}Hourglass/,
-    "the hourglass lives inside the heading row",
+    /id="status-heading"[\s\S]{0,240}Coins/,
+    "the status icon lives inside the heading row",
   );
   assert.doesNotMatch(
     status,
@@ -953,5 +963,6 @@ test("staking leads with the coming replacement before it explains staking", () 
   // the copy run the card's whole width (2026-08-13).
   assert.match(status, /className="body max-w-none"/);
   assert.match(status, /className="body-sm max-w-none"/);
-  assert.match(status, /MAINNET_EXPLORER_URL/);
+  const facts = page.slice(at('id="facts-heading"'), at('id="how-heading"'));
+  assert.match(facts, /MAINNET_EXPLORER_URL/);
 });

@@ -26,6 +26,7 @@ export function PageHero({
   intro,
   art,
   label,
+  children,
 }: {
   /** The <h1>'s id, which the page's <Section> labels itself from. */
   titleId: string;
@@ -37,6 +38,8 @@ export function PageHero({
   art: ReactNode;
   /** The word under the orb. Lowercase; it is a caption, not a heading. */
   label: string;
+  /** Optional page actions, kept alongside the intro on narrow screens. */
+  children?: ReactNode;
 }) {
   return (
     <div className="page-hero-grid grid items-center gap-10 py-2 sm:py-6 lg:min-h-[34rem] lg:grid-cols-[minmax(0,0.94fr)_minmax(22rem,0.72fr)] lg:gap-16">
@@ -46,6 +49,7 @@ export function PageHero({
         </h1>
         <p className="h3 mt-4 max-w-[26ch]">{subtitle}</p>
         <p className="lead mt-4 max-w-[54ch]">{intro}</p>
+        {children}
       </div>
 
       {/* Decoration. It repeats what the words already say, so it is hidden

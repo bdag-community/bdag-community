@@ -1,7 +1,7 @@
 import { TestnetLink } from "@/components/testnet/TestnetLink";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
-import { ArrowUpRight, Hourglass } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Coins } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { PageHero } from "@/components/site/PageHero";
 import { StakingArt } from "@/components/site/PageHeroArt";
@@ -21,16 +21,11 @@ import {
 
 export const metadata: Metadata = {
   title: "Staking",
-  // Purpose-written, not the page intro: the intro is 235 characters and a
-  // search result cuts it off mid-sentence at ~160.
   description: META_DESCRIPTIONS.staking,
 };
 
 /**
- * Staking — participation without hardware. Order: intro, the status card
- * first (the coming replacement and the explorer link), the candour block,
- * the on-chain facts (contract + pools, copyable),
- * how the contract works, and the non-affiliation disclaimer.
+ * Staking introduces the Mainnet paths before the contract details and explainer.
  */
 export default function StakingPage() {
   return (
@@ -44,19 +39,36 @@ export default function StakingPage() {
           intro={STAKING_PAGE.intro}
           art={<StakingArt />}
           label="staking"
-        />
+        >
+          <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+            <Button href={STAKING_PAGE.status.v2Cta.href} size="lg">
+              {STAKING_PAGE.status.v2Cta.label}
+            </Button>
+            <Button
+              href={STAKING_PAGE.status.portfolioCta.href}
+              size="lg"
+              variant="ghost"
+            >
+              {STAKING_PAGE.status.portfolioCta.label}
+            </Button>
+          </div>
+          <a
+            href="#legacy"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 self-center text-sm font-medium text-accent-soft underline-offset-4 hover:underline sm:self-start"
+          >
+            {STAKING_PAGE.status.legacyLink}
+            <ArrowDown className="size-4" aria-hidden />
+          </a>
+        </PageHero>
       </Section>
 
-      <Section><TestnetLink headingLevel={2} /></Section>
-
-      {/* ------------------------- Status, up front ------------------------- */}
-      {/* Keep the launch status above the contract explanation. */}
-      <Section as="section" aria-labelledby="status-heading">
+      {/* ------------------------- Mainnet paths ------------------------- */}
+      <Section as="section" id="legacy" aria-labelledby="status-heading" className="scroll-mt-28">
         <Reveal>
           <div className="rounded-2xl border border-accent/30 bg-accent/5 p-6 sm:p-8">
             <div className="flex flex-col gap-3">
               <h2 id="status-heading" className="h3 flex items-start gap-3">
-                <Hourglass
+                <Coins
                   className="mt-1 size-5 shrink-0 text-accent-soft sm:mt-1.5"
                   strokeWidth={1.75}
                   aria-hidden
@@ -68,25 +80,15 @@ export default function StakingPage() {
                   to run the card's whole width (2026-08-13). */}
               <p className="body max-w-none">{STAKING_PAGE.status.body}</p>
               <p className="body-sm max-w-none">
-                {STAKING_PAGE.status.meanwhile}
+                {STAKING_PAGE.status.v2}
               </p>
-              <div className="mt-2">
-                <Button
-                  href={MAINNET_EXPLORER_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="ghost"
-                  trailingIcon={
-                    <ArrowUpRight
-                      className="size-4"
-                      strokeWidth={2}
-                      aria-hidden
-                    />
-                  }
-                >
-                  {STATS_SECTION.viewAll.label}
-                </Button>
-              </div>
+              <Button
+                href={STAKING_PAGE.status.legacyCta.href}
+                variant="ghost"
+                className="mt-2 self-start"
+              >
+                {STAKING_PAGE.status.legacyCta.label}
+              </Button>
             </div>
           </div>
         </Reveal>
@@ -140,19 +142,25 @@ export default function StakingPage() {
           <Reveal>
             <Card className="flex flex-col gap-5 p-6 sm:p-8">
               <div className="flex flex-col gap-1.5">
-                <p className="label-caps">{STAKING_PAGE.facts.contractLabel}</p>
+                <p className="label-caps">{STAKING_PAGE.facts.v2ContractLabel}</p>
                 <CopyRef
-                  value={CHAIN.stakingContract}
-                  label="staking contract"
+                  value={CHAIN.stakingV2Contract}
+                  label={STAKING_PAGE.facts.v2ContractLabel}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5 border-t border-border/60 pt-5">
+                <p className="label-caps">{STAKING_PAGE.facts.legacyContractLabel}</p>
+                <CopyRef
+                  value={CHAIN.legacyStakingContract}
+                  label={STAKING_PAGE.facts.legacyContractLabel}
                 />
               </div>
 
               <div className="flex flex-col gap-1.5 border-t border-border/60 pt-5">
                 <p className="label-caps">{STAKING_PAGE.facts.poolsLabel}</p>
-                {/* /60 is the site's one divider alpha; this list was the only
-                    /40 anywhere, and read a shade fainter than its own card. */}
                 <ul className="flex flex-col divide-y divide-border/60">
-                  {CHAIN.stakingPools.map((pool, i) => (
+                  {CHAIN.legacyStakingPools.map((pool, i) => (
                     <li key={pool} className="flex items-center gap-4 py-2.5">
                       <span
                         aria-hidden
@@ -165,6 +173,16 @@ export default function StakingPage() {
                   ))}
                 </ul>
               </div>
+              <Button
+                href={MAINNET_EXPLORER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="ghost"
+                className="self-start"
+                trailingIcon={<ArrowUpRight className="size-4" aria-hidden />}
+              >
+                {STATS_SECTION.viewAll.label}
+              </Button>
             </Card>
           </Reveal>
         </div>
@@ -237,6 +255,8 @@ export default function StakingPage() {
           </RevealGroup>
         </div>
       </Section>
+
+      <Section><TestnetLink headingLevel={2} /></Section>
 
       {/* The legal close uses the same prominent trust treatment as Home. */}
       <Section as="section" aria-label="Legal">
