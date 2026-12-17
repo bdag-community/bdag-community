@@ -1,7 +1,7 @@
 import { TestnetLink } from "@/components/testnet/TestnetLink";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
-import { ArrowUpRight, Coins } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Coins } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { PageHero } from "@/components/site/PageHero";
 import { StakingArt } from "@/components/site/PageHeroArt";
@@ -21,8 +21,6 @@ import {
 
 export const metadata: Metadata = {
   title: "Staking",
-  // Purpose-written, not the page intro: the intro is 235 characters and a
-  // search result cuts it off mid-sentence at ~160.
   description: META_DESCRIPTIONS.staking,
 };
 
@@ -41,11 +39,31 @@ export default function StakingPage() {
           intro={STAKING_PAGE.intro}
           art={<StakingArt />}
           label="staking"
-        />
+        >
+          <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+            <Button href={STAKING_PAGE.status.v2Cta.href} size="lg">
+              {STAKING_PAGE.status.v2Cta.label}
+            </Button>
+            <Button
+              href={STAKING_PAGE.status.portfolioCta.href}
+              size="lg"
+              variant="ghost"
+            >
+              {STAKING_PAGE.status.portfolioCta.label}
+            </Button>
+          </div>
+          <a
+            href="#legacy"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 self-center text-sm font-medium text-accent-soft underline-offset-4 hover:underline sm:self-start"
+          >
+            {STAKING_PAGE.status.legacyLink}
+            <ArrowDown className="size-4" aria-hidden />
+          </a>
+        </PageHero>
       </Section>
 
       {/* ------------------------- Mainnet paths ------------------------- */}
-      <Section as="section" aria-labelledby="status-heading">
+      <Section as="section" id="legacy" aria-labelledby="status-heading" className="scroll-mt-28">
         <Reveal>
           <div className="rounded-2xl border border-accent/30 bg-accent/5 p-6 sm:p-8">
             <div className="flex flex-col gap-3">
@@ -64,35 +82,17 @@ export default function StakingPage() {
               <p className="body-sm max-w-none">
                 {STAKING_PAGE.status.v2}
               </p>
-              <div className="mt-2 flex flex-wrap gap-3">
-                <Button href={STAKING_PAGE.status.v2Cta.href}>
-                  {STAKING_PAGE.status.v2Cta.label}
-                </Button>
-                <Button href={STAKING_PAGE.status.legacyCta.href} variant="ghost">
-                  {STAKING_PAGE.status.legacyCta.label}
-                </Button>
-                <Button
-                  href={MAINNET_EXPLORER_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="ghost"
-                  trailingIcon={
-                    <ArrowUpRight
-                      className="size-4"
-                      strokeWidth={2}
-                      aria-hidden
-                    />
-                  }
-                >
-                  {STATS_SECTION.viewAll.label}
-                </Button>
-              </div>
+              <Button
+                href={STAKING_PAGE.status.legacyCta.href}
+                variant="ghost"
+                className="mt-2 self-start"
+              >
+                {STAKING_PAGE.status.legacyCta.label}
+              </Button>
             </div>
           </div>
         </Reveal>
       </Section>
-
-      <Section><TestnetLink headingLevel={2} /></Section>
 
       {/* ------------------------- Candour, up front ------------------------ */}
       <section
@@ -173,6 +173,16 @@ export default function StakingPage() {
                   ))}
                 </ul>
               </div>
+              <Button
+                href={MAINNET_EXPLORER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="ghost"
+                className="self-start"
+                trailingIcon={<ArrowUpRight className="size-4" aria-hidden />}
+              >
+                {STATS_SECTION.viewAll.label}
+              </Button>
             </Card>
           </Reveal>
         </div>
@@ -245,6 +255,8 @@ export default function StakingPage() {
           </RevealGroup>
         </div>
       </Section>
+
+      <Section><TestnetLink headingLevel={2} /></Section>
 
       {/* The legal close uses the same prominent trust treatment as Home. */}
       <Section as="section" aria-label="Legal">

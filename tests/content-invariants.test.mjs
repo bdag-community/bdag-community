@@ -216,7 +216,9 @@ test("the FAQ answers stay inside the site's own claims", () => {
   );
   assert.match(stakingAnswer, /Community Testnet/);
   assert.match(stakingAnswer, /BlockDAG Mainnet, chain ID 1404/);
-  assert.match(stakingAnswer, /Legacy for existing positions and Staking V2 for new deposits/);
+  assert.match(stakingAnswer, /Staking V2 for new deposits/);
+  assert.match(stakingAnswer, /portfolio/i);
+  assert.match(stakingAnswer, /Legacy.*withdraw/i);
   assert.match(stakingAnswer, /href: "\/staking"/);
   // Every answer ends at the page that evidences it, as the intro promises.
   const questions = (copy.match(/q: "/g) ?? []).length;
@@ -879,6 +881,21 @@ test("the agent brief is generated, and never asks for a secret", () => {
   assert.match(community, /download\n?\s/, "the button downloads");
 });
 
+test("staking launches V2 from the hero and distinguishes rewards from voting epochs", () => {
+  const page = read("../src/app/(public)/staking/page.tsx");
+  const copy = objectAt(site, "export const STAKING_PAGE");
+  const hero = page.slice(page.indexOf("<PageHero"), page.indexOf("</PageHero>"));
+  assert.match(copy, /Staking V2 is live on Mainnet/);
+  assert.match(copy, /portfolioCta: \{[^}]*https:\/\/staking\.bdag\.community\/portfolio"/);
+  assert.match(hero, /href=\{STAKING_PAGE\.status\.v2Cta\.href\}/);
+  assert.match(hero, /href=\{STAKING_PAGE\.status\.portfolioCta\.href\}/);
+  assert.match(hero, /href="#legacy"/);
+  assert.match(page, /id="legacy" aria-labelledby="status-heading"/);
+  assert.match(copy, /eligible blocks/);
+  assert.match(copy, /voting power.*next epoch/i);
+  assert.doesNotMatch(copy, /earn each epoch|rewards accrue per epoch|coming soon/i);
+});
+
 test("staking leads with separate Mainnet Legacy and V2 paths before it explains staking", () => {
   const page = read("../src/app/(public)/staking/page.tsx");
   const copy = objectAt(site, "export const STAKING_PAGE");
@@ -946,5 +963,6 @@ test("staking leads with separate Mainnet Legacy and V2 paths before it explains
   // the copy run the card's whole width (2026-08-13).
   assert.match(status, /className="body max-w-none"/);
   assert.match(status, /className="body-sm max-w-none"/);
-  assert.match(status, /MAINNET_EXPLORER_URL/);
+  const facts = page.slice(at('id="facts-heading"'), at('id="how-heading"'));
+  assert.match(facts, /MAINNET_EXPLORER_URL/);
 });
