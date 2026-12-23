@@ -1,3 +1,4 @@
+import { DevelopmentLink } from "@/components/site/DevelopmentLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
@@ -124,17 +125,24 @@ export default function FaqPage() {
                     )}
 
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                      <Link
-                        href={item.more.href}
-                        className="focus-ring group inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft"
-                      >
-                        {item.more.label}
-                        <ArrowRight
-                          className="size-4 transition-transform group-hover:translate-x-0.5"
-                          strokeWidth={2}
-                          aria-hidden
+                      {"external" in item.more ? (
+                        <DevelopmentLink
+                          link={item.more}
+                          className="focus-ring inline-flex items-center text-sm font-medium text-accent-soft"
                         />
-                      </Link>
+                      ) : (
+                        <Link
+                          href={item.more.href}
+                          className="focus-ring group inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft"
+                        >
+                          {item.more.label}
+                          <ArrowRight
+                            className="size-4 transition-transform group-hover:translate-x-0.5"
+                            strokeWidth={2}
+                            aria-hidden
+                          />
+                        </Link>
+                      )}
                       <FaqPermalink id={item.id} />
                     </div>
                   </div>

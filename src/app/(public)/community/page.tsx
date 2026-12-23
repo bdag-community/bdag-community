@@ -1,3 +1,4 @@
+import { DevelopmentButton } from "@/components/site/DevelopmentLink";
 import { TestnetLink } from "@/components/testnet/TestnetLink";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -180,19 +181,18 @@ export default async function CommunityPage() {
               {DEVELOPMENT_SECTION.title}
             </h2>
             <p className="lead">{DEVELOPMENT_SECTION.body}</p>
+            <ol className="flex flex-col gap-3">
+              {DEVELOPMENT_SECTION.steps.map((step) => (
+                <li key={step.title} className="body border-l-2 border-accent/50 pl-4">
+                  <strong className="text-on-surface">{step.title}.</strong>{" "}{step.body}
+                </li>
+              ))}
+            </ol>
+            <p className="body-sm">{DEVELOPMENT_SECTION.scope}</p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
-              <Button
-                href={DEVELOPMENT_SECTION.cta.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="ghost"
-                trailingIcon={
-                  <ArrowUpRight className="size-4" strokeWidth={2} aria-hidden />
-                }
-              >
-                {DEVELOPMENT_SECTION.cta.label}
-              </Button>
-              {/* The community is already building: the Projects view. */}
+              <DevelopmentButton destination="proposals" />
+              <DevelopmentButton destination="voting" variant="ghost" />
+              <DevelopmentButton destination="developers" variant="ghost" />
               <Button
                 href={DEVELOPMENT_SECTION.projectsLink.href}
                 variant="ghost"

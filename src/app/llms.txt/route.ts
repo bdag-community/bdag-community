@@ -72,8 +72,10 @@ measure.
 
 ${SITE.url}/testnet describes the separate testing network: chain ID ${TESTNET.network.chainId}, RPC ${TESTNET.network.rpcUrl}. Test coins have no monetary value. Node participation requires coordinated approval. This is separate from Mainnet ${CHAIN.chainId}.
 
-## Sibling site
+## Sibling sites
 
+- ${FAMILY_SITES.dev.label} (${FAMILY_SITES.dev.url}) — Mainnet DAO proposals,
+  discussion and voting. Browse without a wallet. Phase 1 excludes funding.
 - ${FAMILY_SITES.miners.label} (${FAMILY_SITES.miners.url}) — where the community sells X30
   and X100 ASIC miners. Same operators, separate site.
 

@@ -1,3 +1,4 @@
+import { DevelopmentLink } from "@/components/site/DevelopmentLink";
 import Link from "next/link";
 import { Mail, ArrowUpRight, ShieldAlert, Heart } from "lucide-react";
 import { Section } from "@/components/ui/Section";
@@ -10,6 +11,7 @@ import {
   CHANNELS,
   CONTACT_EMAIL,
   CONTACT_EMAIL_MOCK,
+  DEVELOPMENT_LINKS,
   RELEASES_PAGE,
   RISK_SMALL_PRINT,
   SITE,
@@ -29,6 +31,7 @@ const COLUMNS = [
       { label: "Community", href: "/community" },
       { label: "Mining", href: "/mining" },
       { label: "Staking", href: "/staking" },
+      { label: "DAO & Development", href: DEVELOPMENT_LINKS.home.href, external: true },
       { label: "Projects", href: "/community/projects" },
       { label: "Testnet", href: "/testnet" },
       { label: RELEASES_PAGE.title, href: RELEASES_PAGE.href },
@@ -134,12 +137,19 @@ export function Footer() {
               <ul className="flex flex-col gap-1 text-sm">
                 {col.links.map((link) => (
                   <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className={`inline-flex min-h-[44px] items-center py-1.5 ${LINK}`}
-                    >
-                      {link.label}
-                    </Link>
+                    {"external" in link ? (
+                      <DevelopmentLink
+                        link={link}
+                        className={`inline-flex min-h-[44px] items-center py-1.5 ${LINK}`}
+                      />
+                    ) : (
+                      <Link
+                        href={link.href}
+                        className={`inline-flex min-h-[44px] items-center py-1.5 ${LINK}`}
+                      >
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

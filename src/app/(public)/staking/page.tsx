@@ -1,3 +1,4 @@
+import { DevelopmentLink } from "@/components/site/DevelopmentLink";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { ArrowDown, ArrowUpRight, ChevronDown, Coins } from "lucide-react";
@@ -15,6 +16,7 @@ import { MAINNET_EXPLORER_URL } from "@/lib/chain/mainnet-endpoints";
 import {
   CHAIN,
   META_DESCRIPTIONS,
+  DEVELOPMENT_LINKS,
   STAKING_PAGE as copy,
   STATS_SECTION,
 } from "@/lib/content/site";
@@ -137,13 +139,21 @@ export default function StakingPage() {
         <Reveal>
           <h2 className="h2">{copy.questions.title}</h2>
           <div className="mt-4 divide-y divide-border/60">
-            {copy.questions.items.map(({ q, a }) => (
-              <details key={q} className="group">
+            {copy.questions.items.map((item) => (
+              <details key={item.q} className="group">
                 <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
-                  <span className="h4">{q}</span>
+                  <span className="h4">{item.q}</span>
                   <ChevronDown className="size-5 shrink-0 text-accent-soft group-open:rotate-180" aria-hidden />
                 </summary>
-                <p className="body pb-5">{a}</p>
+                <p className="body pb-5">
+                  {item.a}
+                  {"voting" in item && (
+                    <DevelopmentLink
+                      link={DEVELOPMENT_LINKS.voting}
+                      className="focus-ring mt-3 block w-fit rounded text-accent-soft underline underline-offset-4"
+                    />
+                  )}
+                </p>
               </details>
             ))}
           </div>

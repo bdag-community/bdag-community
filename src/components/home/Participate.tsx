@@ -1,3 +1,4 @@
+import { DevelopmentButton } from "@/components/site/DevelopmentLink";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { Section } from "@/components/ui/Section";
@@ -159,21 +160,10 @@ export function Participate() {
                 {DEVELOPMENT_SECTION.chip}
               </Chip>
               <div className="mt-auto flex flex-wrap items-center gap-3">
-                <Button
-                  href={DEVELOPMENT_SECTION.cta.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="ghost"
-                  trailingIcon={
-                    <ArrowUpRight className="size-4" strokeWidth={2} aria-hidden />
-                  }
-                >
-                  {DEVELOPMENT_SECTION.cta.label}
-                </Button>
+                <DevelopmentButton destination="home" />
                 <Button href={OPEN_SOURCE.href} variant="ghost" trailingIcon={<ArrowRight className="size-4" aria-hidden />}>
                   {OPEN_SOURCE.title}
                 </Button>
-                {/* What the community has already built, without waiting. */}
                 <Button
                   href={DEVELOPMENT_SECTION.projectsLink.href}
                   variant="ghost"

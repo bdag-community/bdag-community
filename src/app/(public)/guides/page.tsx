@@ -1,10 +1,11 @@
+import { DevelopmentLink } from "@/components/site/DevelopmentLink";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, FileText } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { COMMUNITY_GUIDES } from "@/lib/content/community-guides";
-import { COMMUNITY_GUIDE_COPY as copy, STAKING_SECTION } from "@/lib/content/site";
+import { COMMUNITY_GUIDE_COPY as copy, DEVELOPMENT_LINKS, STAKING_SECTION } from "@/lib/content/site";
 
 export const metadata: Metadata = {
   title: copy.title,
@@ -21,7 +22,8 @@ export default function GuidesPage() {
         {copy.notice}{" "}
         <Link href={STAKING_SECTION.more.href} className="focus-ring rounded text-accent-soft underline underline-offset-4">
           {STAKING_SECTION.more.label}
-        </Link>
+        </Link>{" · "}
+        <DevelopmentLink link={DEVELOPMENT_LINKS.home} className="focus-ring rounded text-accent-soft underline underline-offset-4" />
       </p>
       <div className="mt-12 grid gap-6 lg:grid-cols-3">
         {COMMUNITY_GUIDES.map((guide) => (
