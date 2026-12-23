@@ -19,7 +19,7 @@ Next.js 16 (App Router, standalone output) + React 19 + Tailwind CSS 3.4 + TypeS
 
 ## Product Purpose
 
-The public face of the community that has run BlockDAG Network since Genesis. It exists to be transparent and informative to everyone contributing to the chain, and to grow participation: join the channels, mine (X30/X100 via bdag.co), stake via the native on-chain mechanism, and build (bdag.dev, upcoming DAO + open-sourcing). Success = visitors trust the canonical network and take one of those participation paths.
+The public face of the community that has run BlockDAG Network since Genesis. It exists to be transparent and informative to everyone contributing to the chain, and to grow participation: join the channels, mine (X30/X100 via bdag.co), stake via the native on-chain mechanism, and build (Mainnet DAO proposals and voting on development.bdag.community). Success = visitors trust the canonical network and take one of those participation paths.
 
 ## Positioning
 
@@ -30,7 +30,7 @@ The public face of the community that has run BlockDAG Network since Genesis. It
 - Canonical chain: BlockDAG Mainnet, chain ID 1404, native BDAG (18 decimals), ~1s blocks, Genesis block 0 mined 2026-02-10T22:03:00Z (verified on-chain).
 - Live data sources: server-side JSON-RPC quorum across a fixed allowlist of independently operated endpoints, with rpc.blockdag.engineering as the public-facing canonical endpoint. Each automatic source must prove chain ID 1404, the pinned canonical block, and an exact head height and hash shared by at least one other operator. Explorer aggregates prefer explorer.blockdag.engineering, may fall back to a fixed community Blockscout source only after an indexed block hash matches the RPC quorum, and fall back to the shared last-known-good database snapshot during outages.
 - Chain facts on hand: native staking contract 0x08Bd519F611556dC148e7BfFE8d6f078F23a8EF7 + 4 staking pools; exchange venues P2B, XT.COM, BitMart, AscendEX (+ LBank, Coinstore); coin supply ≈93.77B BDAG.
-- Sibling sites: bdag.co (miner sales, live), bdag.dev (development hub, launching shortly), this site at bdag.community.
+- Sibling sites: bdag.co (miner sales, live), development.bdag.community (Mainnet DAO, Phase 1), this site at bdag.community.
 
 ## Capabilities and Constraints
 

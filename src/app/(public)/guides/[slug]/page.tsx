@@ -1,3 +1,4 @@
+import { DevelopmentLink } from "@/components/site/DevelopmentLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -6,7 +7,7 @@ import { ArrowLeft, ArrowUpRight, Download } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { COMMUNITY_GUIDES } from "@/lib/content/community-guides";
-import { COMMUNITY_GUIDE_COPY as copy, STAKING_SECTION } from "@/lib/content/site";
+import { COMMUNITY_GUIDE_COPY as copy, DEVELOPMENT_LINKS, STAKING_SECTION } from "@/lib/content/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -40,7 +41,8 @@ export default async function GuidePage({ params }: Props) {
           {copy.notice}{" "}
           <Link href={STAKING_SECTION.more.href} className="focus-ring rounded text-accent-soft underline underline-offset-4">
             {STAKING_SECTION.more.label}
-          </Link>
+          </Link>{" · "}
+          <DevelopmentLink link={DEVELOPMENT_LINKS.home} className="focus-ring rounded text-accent-soft underline underline-offset-4" />
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button href={guide.pdf} target="_blank" rel="noopener noreferrer" trailingIcon={<ArrowUpRight className="size-4" aria-hidden />}>{copy.openPdf}<span className="sr-only">{copy.newTab}</span></Button>
