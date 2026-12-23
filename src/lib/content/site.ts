@@ -39,12 +39,12 @@ export const META_DESCRIPTIONS = {
   chain:
     "BlockDAG read live: block interval, how full the blocks are, who produces them, and live checks of public RPC nodes, plus what we cannot tell you.",
   community:
-    "Node operators, miners, stakers and builders keeping BlockDAG Network running. What we stand for, where we talk, and the ways you can take part.",
+    "Meet the people running BlockDAG, join the discussion and learn how to propose improvements and vote through the community DAO on Mainnet.",
   mining:
     "Mine BlockDAG with an X30 or X100 ASIC. How proof of work secures the chain, where devices come from, and what to verify before you start.",
   staking:
     "Learn how to stake BDAG on Mainnet with Staking V2, compare mining pools, track rewards and see when you can withdraw. Find Legacy withdrawals here too.",
-  faq: "Straight answers on the canonical chain, endpoints, mining safety, staking status, rewards, and where this site's numbers come from.",
+  faq: "Straight answers on the canonical chain, endpoints, mining safety, Staking V2, DAO voting and where this site's numbers come from.",
   news: "Network updates, incidents, decisions and milestones from the people operating BlockDAG Network, written in the open by the community that runs it.",
   projects:
     "Explorers, dashboards, pools, and tools built by the BlockDAG community. Every project is vetted before listing, and anyone can submit their own.",
@@ -153,7 +153,7 @@ export const ENDPOINT_LABELS = {
 
 export const FAMILY_SITES = {
   miners: { label: "bdag.co", url: "https://bdag.co" },
-  dev: { label: "bdag.dev", url: "https://bdag.dev", launching: true },
+  dev: { label: "development.bdag.community", url: "https://development.bdag.community" },
 } as const;
 
 /** Exchange venues listing BDAG (exact trade URLs; a link is not an endorsement). */
@@ -614,6 +614,12 @@ export const TIMELINE: readonly TimelineEvent[] = [
     title: "DAO and Staking V2 Mainnet rollout begins",
     body: "The first Mainnet nodes begin running the release that adds Staking V2 and community governance.",
   },
+  {
+    when: "23 December 2026",
+    approx: false,
+    title: "Development opens on Mainnet",
+    body: "Phase 1 of the community DAO goes live. Anyone can follow proposals, and eligible miners and stakers can vote on what to build next.",
+  },
 ] as const;
 
 export const TIMELINE_SECTION = {
@@ -624,7 +630,7 @@ export const TIMELINE_SECTION = {
   now: {
     when: "Today",
     title: "Exchange listings are next",
-    body: "Staking V2 is live on Mainnet. The community is preparing to explore exchange listings. The live readings above show how the network is progressing.",
+    body: "Staking V2 and Development are live on Mainnet. The community is preparing to explore exchange listings. The live readings above show how the network is progressing.",
   },
 } as const;
 
@@ -670,16 +676,27 @@ export const STAKING_SECTION = {
   more: { label: "How staking works", href: "/staking" },
 } as const;
 
+export const DEVELOPMENT_LINKS = {
+  home: { label: "View Development", href: FAMILY_SITES.dev.url },
+  proposals: { label: "Browse proposals", href: FAMILY_SITES.dev.url + "/proposals" },
+  create: { label: "Start a proposal", href: FAMILY_SITES.dev.url + "/proposals?create=1#proposal-form" },
+  voting: { label: "Check voting power", href: FAMILY_SITES.dev.url + "/voting-power" },
+  developers: { label: "Developer registration", href: FAMILY_SITES.dev.url + "/developers" },
+} as const;
+
 export const DEVELOPMENT_SECTION = {
-  eyebrow: "Build",
-  title: "The chain is an invitation",
+  eyebrow: "Community DAO",
+  title: "Shape what gets built next",
   body:
-    "We want every developer, engineer, and participant with ideas to help create utility, improve the network, and use this chain optimally. A dedicated development hub is launching shortly at bdag.dev. The community stack source is on GitHub. The DAO will help the community review, vote on and fund improvements.",
-  chip: "Open-source stack",
-  cta: { label: "bdag.dev (launching shortly)", url: FAMILY_SITES.dev.url },
-  /** The community is already building without waiting for the hub. This
-   *  link surfaces those projects wherever the Build story renders (home
-   *  card and /community#build). */
+    "Development is live on BlockDAG Mainnet. Browse proposals without a wallet or sign in to suggest an improvement. Eligible miners and Staking V2 participants can vote on which ideas move forward.",
+  chip: "Phase 1 · Mainnet",
+  newTab: " (opens in a new tab)",
+  steps: [
+    { title: "Propose an idea", body: "Describe the problem, who it affects and how you would know it was solved." },
+    { title: "Discuss the proposal", body: "A moderator checks submissions before publication. The community can then ask questions and suggest changes." },
+    { title: "Vote on the work", body: "Eligible miners and stakers vote on proposals in their area. Both groups vote on changes that affect the whole network." },
+  ],
+  scope: "Phase 1 covers proposals and voting. Project funding remains closed.",
   projectsLink: { label: "See community projects", href: "/community/projects" },
 } as const;
 
@@ -1265,7 +1282,7 @@ export const COMMUNITY_PAGE = {
     openLabel: "Open the suggestion box",
     eyebrow: "Suggestion box",
     title: "Help shape this community",
-    body: "See something we should improve, build, explain, or investigate? Send it here. A name or username and a reply email are optional.",
+    body: "Send feedback or questions to the team here. For a public proposal and community vote, use the Development platform. A name and reply email are optional.",
     optional: "Optional",
     authorNameLabel: "Name or username",
     replyEmailLabel: "Reply email",
@@ -1596,7 +1613,8 @@ export const STAKING_PAGE = {
       },
       {
         q: "How does staking affect my vote?",
-        a: "Eligible staking rewards earned in one epoch give you voting power in the next epoch. That power expires at the end of the voting epoch. You can check it under Voting tokens in the staking app.",
+        voting: true,
+        a: "Eligible staking rewards earned in one epoch give you voting power in the next epoch. That power expires at the end of the voting epoch. Check your voting power on the Development platform before you vote.",
       },
       {
         q: "Can I claim one withdrawal while another is pending?",
@@ -1744,18 +1762,25 @@ export const FAQ_PAGE = {
     },
     {
       id: "roadmap-to-dao",
-      q: "Is control moving to the community?",
-      a: "That is the goal of the phased DAO rollout. Phase 1 gives the community a process to propose improvements, review work and vote. You can try the Development platform on Testnet today. The Mainnet release will confirm the roles and permissions that apply in production.",
+      q: "What can I do in the community DAO?",
+      a: "The DAO is how the community decides which improvements to pursue. Phase 1 is live on Mainnet. Anyone can read proposals and follow decisions on the Development platform. Sign in with a wallet to suggest an improvement or join the discussion. Eligible miners and stakers can vote. Project funding remains closed.",
       long: [
-        "Network-wide CORE proposals use both voting groups. The Phase 1 rules combine 70 percent mining support and 30 percent staking support, with each group meeting its own requirements. Mining-only and staking-only proposals go to their respective groups.",
+        "Mining proposals go to miners and staking proposals go to stakers. For network-wide CORE proposals, mining carries 70 percent of the combined vote and staking carries 30 percent. Each group must also meet its own requirements.",
+        "A vote on proposed work does not install new software on nodes. Changes to consensus rules still follow the network upgrade process.",
       ],
-      more: { label: "Explore the DAO and Development guide", href: "/guides/dao-and-development" },
+      more: { ...DEVELOPMENT_LINKS.proposals, external: true },
+    },
+    {
+      id: "submit-dao-proposal",
+      q: "How do I suggest an improvement?",
+      a: "Open Development and sign in with your Mainnet wallet on chain 1404. Start a proposal, explain what you want to change and describe how the community could check the result. A moderator checks the draft before public discussion. A separate vote decides whether the work advances.",
+      more: { ...DEVELOPMENT_LINKS.create, external: true },
     },
     {
       id: "earn-voting-power",
       q: "How do I earn DAO voting power?",
-      a: "Eligible mining or Staking V2 rewards earned in one epoch give you voting power in the following epoch. Your voting power expires when that voting epoch ends. The Development platform shows your eligibility and available votes. Claiming a voting receipt is optional.",
-      more: { label: "See what you can test in Development", href: "/testnet#platforms" },
+      a: "Eligible mining or Staking V2 rewards earned in one epoch give you voting power in the next. That power expires at the end of the voting epoch. Open Voting power in Development to see which votes you can take part in. Claiming a voting receipt is optional.",
+      more: { ...DEVELOPMENT_LINKS.voting, external: true },
     },
     {
       id: "is-code-open-source",
@@ -1891,7 +1916,7 @@ export const FAQ_PAGE = {
     {
       id: "how-can-i-help",
       q: "How can I help?",
-      a: "Test Staking and Development, report what you find, run a node, contribute an article or submit a project. For feedback, tell us which page you were using, what you tried and what happened.",
+      a: "Review proposals, register as a developer, run a node, contribute an article or submit a project. You can also try ideas on the Community Testnet and report what you find.",
       more: { label: "Take part", href: "/community#participate" },
     },
     {
@@ -2343,7 +2368,7 @@ export const COMMUNITY_GUIDE_COPY = {
   description: "Read or download the community guide to Staking V2 and the DAO, with answers to common questions and two illustrated walkthroughs.",
   eyebrow: "Staking and governance",
   intro: "Explore how staking, voting and community proposals fit together. Read the guides here or download a PDF to share.",
-  notice: "These October 2026 guides describe the original rollout plan. Staking V2 is live on Mainnet.",
+  notice: "These guides describe the October 2026 rollout plan. Staking V2 is live on Mainnet, and Development is open for DAO proposals and voting. Project funding remains closed.",
   visualJourney: "Visual journey",
   guideAndFaq: "Guide and FAQ",
   page: "page",
