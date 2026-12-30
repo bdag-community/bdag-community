@@ -12,8 +12,8 @@
     },
     "AssetBucketName": {
       "Type": "String",
-      "AllowedPattern": "^bdag-community-assets-(development|production)-[0-9]{12}-eu-central-1$",
-      "Description": "The existing private eu-central-1 asset bucket."
+      "AllowedPattern": "^bdag-community-assets-(development|production)-[0-9]{12}-eu-(central|north)-1$",
+      "Description": "The private Frankfurt or Stockholm asset bucket."
     },
     "EnableCustomDomain": {
       "Type": "String",
@@ -22,12 +22,27 @@
         "true"
       ],
       "Default": "false",
-      "Description": "Production only: enable assets.bdag.community after its delegated zone is live."
+      "Description": "Production only. Attach assets.bdag.community after DNS validation."
     },
     "WebAclArn": {
       "Type": "String",
       "Default": "",
       "Description": "Optional dedicated CloudFront-scope WAF web ACL supplied by the approved CloudFront plan."
+    },
+    "DnsProvider": {
+      "Type": "String",
+      "AllowedValues": [
+        "route53",
+        "external"
+      ],
+      "Default": "route53",
+      "Description": "Select external to keep DNS at the existing authoritative provider."
+    },
+    "ExternalCertificateArn": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^arn:aws:acm:us-east-1:[0-9]{12}:certificate/[a-f0-9-]{36}$",
+      "Description": "For external DNS, the validated us-east-1 ACM certificate for assets.bdag.community."
     }
   },
   "Rules": {
@@ -55,6 +70,80 @@
             ]
           },
           "AssertDescription": "The assets.bdag.community alias belongs only to production."
+        }
+      ]
+    },
+    "ExternalCertificateRequired": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Or": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "EnableCustomDomain"
+                  },
+                  "false"
+                ]
+              },
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "DnsProvider"
+                  },
+                  "route53"
+                ]
+              },
+              {
+                "Fn::Not": [
+                  {
+                    "Fn::Equals": [
+                      {
+                        "Ref": "ExternalCertificateArn"
+                      },
+                      ""
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Custom domain with external DNS requires a certificate."
+        },
+        {
+          "Assert": {
+            "Fn::Or": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "ExternalCertificateArn"
+                  },
+                  ""
+                ]
+              },
+              {
+                "Fn::And": [
+                  {
+                    "Fn::Equals": [
+                      {
+                        "Ref": "Environment"
+                      },
+                      "production"
+                    ]
+                  },
+                  {
+                    "Fn::Equals": [
+                      {
+                        "Ref": "DnsProvider"
+                      },
+                      "external"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "An external certificate belongs only to production with external DNS."
         }
       ]
     }
@@ -94,12 +183,77 @@
           ]
         }
       ]
+    },
+    "ManageZone": {
+      "Fn::And": [
+        {
+          "Condition": "IsProduction"
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "DnsProvider"
+            },
+            "route53"
+          ]
+        }
+      ]
+    },
+    "ManageAliasRecords": {
+      "Fn::And": [
+        {
+          "Condition": "ManageZone"
+        },
+        {
+          "Condition": "CustomDomainEnabled"
+        }
+      ]
+    },
+    "HasExternalCertificate": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "ExternalCertificateArn"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "UseCertificate": {
+      "Fn::Or": [
+        {
+          "Condition": "CustomDomainEnabled"
+        },
+        {
+          "Condition": "HasExternalCertificate"
+        }
+      ]
+    },
+    "StockholmOrigin": {
+      "Fn::Equals": [
+        {
+          "Fn::Select": [
+            6,
+            {
+              "Fn::Split": [
+                "-",
+                {
+                  "Ref": "AssetBucketName"
+                }
+              ]
+            }
+          ]
+        },
+        "north"
+      ]
     }
   },
   "Resources": {
     "AssetHostedZone": {
       "Type": "AWS::Route53::HostedZone",
-      "Condition": "IsProduction",
+      "Condition": "ManageZone",
       "Properties": {
         "Name": "assets.bdag.community",
         "HostedZoneTags": [
@@ -120,7 +274,7 @@
     },
     "AssetCertificate": {
       "Type": "AWS::CertificateManager::Certificate",
-      "Condition": "CustomDomainEnabled",
+      "Condition": "ManageAliasRecords",
       "Properties": {
         "DomainName": "assets.bdag.community",
         "ValidationMethod": "DNS",
@@ -197,7 +351,15 @@
           "Origins": [
             {
               "DomainName": {
-                "Fn::Sub": "${AssetBucketName}.s3.eu-central-1.amazonaws.com"
+                "Fn::If": [
+                  "StockholmOrigin",
+                  {
+                    "Fn::Sub": "${AssetBucketName}.s3.eu-north-1.amazonaws.com"
+                  },
+                  {
+                    "Fn::Sub": "${AssetBucketName}.s3.eu-central-1.amazonaws.com"
+                  }
+                ]
               },
               "Id": "private-published-assets",
               "OriginAccessControlId": {
@@ -216,10 +378,18 @@
           },
           "ViewerCertificate": {
             "Fn::If": [
-              "CustomDomainEnabled",
+              "UseCertificate",
               {
                 "AcmCertificateArn": {
-                  "Ref": "AssetCertificate"
+                  "Fn::If": [
+                    "HasExternalCertificate",
+                    {
+                      "Ref": "ExternalCertificateArn"
+                    },
+                    {
+                      "Ref": "AssetCertificate"
+                    }
+                  ]
                 },
                 "MinimumProtocolVersion": "TLSv1.2_2021",
                 "SslSupportMethod": "sni-only"
@@ -266,7 +436,7 @@
     },
     "AssetAliasRecord": {
       "Type": "AWS::Route53::RecordSet",
-      "Condition": "CustomDomainEnabled",
+      "Condition": "ManageAliasRecords",
       "Properties": {
         "AliasTarget": {
           "DNSName": {
@@ -287,7 +457,7 @@
     },
     "AssetAliasIpv6Record": {
       "Type": "AWS::Route53::RecordSet",
-      "Condition": "CustomDomainEnabled",
+      "Condition": "ManageAliasRecords",
       "Properties": {
         "AliasTarget": {
           "DNSName": {
@@ -330,7 +500,7 @@
       }
     },
     "AssetHostedZoneNameServers": {
-      "Condition": "IsProduction",
+      "Condition": "ManageZone",
       "Description": "Delegate assets.bdag.community to these name servers before enabling the custom domain.",
       "Value": {
         "Fn::Join": [

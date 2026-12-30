@@ -9,9 +9,9 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import {
-  isAssetStorageEnvironment,
-  type AssetStorageEnvironment,
-} from "@/lib/news/article-asset-policy";
+  resolveAssetStorageLocation,
+  type AssetStorageLocation,
+} from "@/lib/news/asset-storage-policy";
 import {
   buildVersionedCopySource,
   parseArticleAssetResultManifest,
@@ -21,41 +21,24 @@ import { buildArticleAssetDeletionTargets } from "./article-asset-deletion";
 import type { AdminArticleAssetStorageRecord } from "@/lib/dal/admin";
 
 const MANIFEST_MAX_BYTES = 64 * 1024;
-const STORAGE_REGION = "eu-central-1";
 export type { ArticleAssetResultManifest } from "./article-asset-result";
 
-export type ArticleAssetModerationConfig = Readonly<{
-  storageEnvironment: AssetStorageEnvironment;
-  region: typeof STORAGE_REGION;
-  bucket: string;
+export type ArticleAssetModerationConfig = Readonly<AssetStorageLocation & {
   accessKeyId: string;
   secretAccessKey: string;
 }>;
 
 export function loadArticleAssetModerationConfig(): ArticleAssetModerationConfig | null {
-  const storageEnvironment = process.env.ASSET_STORAGE_ENVIRONMENT ?? "";
-  const bucket = process.env.ASSET_S3_BUCKET ?? "";
+  const location = resolveAssetStorageLocation(
+    process.env.ASSET_STORAGE_ENVIRONMENT ?? "",
+    process.env.ASSET_S3_REGION ?? "",
+    process.env.ASSET_S3_BUCKET ?? "",
+  );
   const accessKeyId = process.env.ASSET_MODERATION_S3_ACCESS_KEY_ID ?? "";
   const secretAccessKey =
     process.env.ASSET_MODERATION_S3_SECRET_ACCESS_KEY ?? "";
-  if (
-    !isAssetStorageEnvironment(storageEnvironment) ||
-    process.env.ASSET_S3_REGION !== STORAGE_REGION ||
-    !new RegExp(
-      `^bdag-community-assets-${storageEnvironment}-[0-9]{12}-eu-central-1$`,
-    ).test(bucket) ||
-    !accessKeyId ||
-    !secretAccessKey
-  ) {
-    return null;
-  }
-  return {
-    storageEnvironment,
-    region: STORAGE_REGION,
-    bucket,
-    accessKeyId,
-    secretAccessKey,
-  };
+  if (!location || !accessKeyId || !secretAccessKey) return null;
+  return { ...location, accessKeyId, secretAccessKey };
 }
 
 const s3Client = (config: ArticleAssetModerationConfig) =>

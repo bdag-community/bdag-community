@@ -1,9 +1,10 @@
 import "server-only";
 
+import type { AssetStorageEnvironment } from "@/lib/news/article-asset-policy";
 import {
-  isAssetStorageEnvironment,
-  type AssetStorageEnvironment,
-} from "@/lib/news/article-asset-policy";
+  ASSET_SITE_ORIGINS,
+  resolveAssetStorageLocation,
+} from "@/lib/news/asset-storage-policy";
 import type { ArticleAssetS3Config } from "./article-asset-presign";
 
 export type ArticleAssetRuntimeConfig = {
@@ -14,34 +15,24 @@ export type ArticleAssetRuntimeConfig = {
 };
 
 export function loadArticleAssetRuntimeConfig(): ArticleAssetRuntimeConfig | null {
-  const storageEnvironment = process.env.ASSET_STORAGE_ENVIRONMENT ?? "";
-  const region = process.env.ASSET_S3_REGION ?? "";
-  const bucket = process.env.ASSET_S3_BUCKET ?? "";
+  const location = resolveAssetStorageLocation(
+    process.env.ASSET_STORAGE_ENVIRONMENT ?? "",
+    process.env.ASSET_S3_REGION ?? "",
+    process.env.ASSET_S3_BUCKET ?? "",
+  );
   const accessKeyId = process.env.ASSET_S3_ACCESS_KEY_ID ?? "";
   const secretAccessKey = process.env.ASSET_S3_SECRET_ACCESS_KEY ?? "";
   const capabilitySecret =
     process.env.ASSET_CAPABILITY_HMAC_SECRET ?? "";
 
-  if (
-    !isAssetStorageEnvironment(storageEnvironment) ||
-    region !== "eu-central-1" ||
-    !new RegExp(
-      `^bdag-community-assets-${storageEnvironment}-[0-9]{12}-eu-central-1$`,
-    ).test(bucket) ||
-    !accessKeyId ||
-    !secretAccessKey ||
-    capabilitySecret.length < 32
-  ) {
+  if (!location || !accessKeyId || !secretAccessKey || capabilitySecret.length < 32) {
     return null;
   }
 
   return {
-    storageEnvironment,
-    expectedOrigin:
-      storageEnvironment === "development"
-        ? "http://localhost:3011"
-        : "https://bdag.community",
+    storageEnvironment: location.storageEnvironment,
+    expectedOrigin: ASSET_SITE_ORIGINS[location.storageEnvironment],
     capabilitySecret,
-    s3: { region, bucket, accessKeyId, secretAccessKey },
+    s3: { ...location, accessKeyId, secretAccessKey },
   };
 }

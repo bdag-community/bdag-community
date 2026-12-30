@@ -103,7 +103,8 @@ test("the project form carries the house submission scaffolding", () => {
   assert.match(form, /type="file"/);
   assert.match(form, /\/api\/projects\/assets\/presign/);
   assert.match(form, /"If-None-Match"/);
-  assert.match(form, /https:\/\/s3\.eu-central-1\.amazonaws\.com/);
+  assert.match(form, /!isPresignResponse\(presignBody\)/);
+  assert.match(panel, /!isPresignResponse\(presignBody\)/);
 });
 
 test("migration 0011 forces private community drafts", () => {

@@ -22,6 +22,7 @@ import {
   ARTICLE_ASSET_MAX_BYTES,
   isArticleAssetContentType,
 } from "@/lib/news/article-asset-policy";
+import { isPresignResponse } from "@/lib/news/article-asset-upload";
 import {
   submitCommunityProject,
   type CommunityProjectState,
@@ -50,45 +51,6 @@ const FIELDS: readonly { key: keyof CommunityProjectValues; id: string }[] = [
 const copy = PROJECTS_PAGE.submission.form;
 
 type AssetUploadStatus = "idle" | "uploading" | "complete" | "failed";
-
-type PresignResponse = {
-  ok: true;
-  upload: {
-    url: string;
-    method: "PUT";
-    byteSize: number;
-    headers: {
-      "Content-Type": string;
-      "If-None-Match": "*";
-      "Content-Length": string;
-    };
-  };
-};
-
-function isPresignResponse(value: unknown): value is PresignResponse {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<PresignResponse>;
-  let uploadOrigin = "";
-  try {
-    uploadOrigin = candidate.upload?.url
-      ? new URL(candidate.upload.url).origin
-      : "";
-  } catch {
-    return false;
-  }
-  return Boolean(
-    candidate.ok === true &&
-      candidate.upload &&
-      typeof candidate.upload.url === "string" &&
-      uploadOrigin === "https://s3.eu-central-1.amazonaws.com" &&
-      candidate.upload.method === "PUT" &&
-      Number.isInteger(candidate.upload.byteSize) &&
-      candidate.upload.headers?.["If-None-Match"] === "*" &&
-      candidate.upload.headers?.["Content-Type"] &&
-      candidate.upload.headers?.["Content-Length"] ===
-        String(candidate.upload.byteSize),
-  );
-}
 
 export function CommunityProjectForm() {
   const [state, formAction, pending] = useActionState(
@@ -165,7 +127,8 @@ export function CommunityProjectForm() {
         if (
           !presignResponse.ok ||
           !isPresignResponse(presignBody) ||
-          presignBody.upload.byteSize !== file.size
+          presignBody.upload.byteSize !== file.size ||
+          presignBody.upload.headers["Content-Type"] !== file.type
         ) {
           setAssetUploadStatus("failed");
           return;
@@ -173,6 +136,7 @@ export function CommunityProjectForm() {
 
         const uploadResponse = await fetch(presignBody.upload.url, {
           method: "PUT",
+          redirect: "error",
           headers: {
             "Content-Type": presignBody.upload.headers["Content-Type"],
             "If-None-Match": presignBody.upload.headers["If-None-Match"],

@@ -1,5 +1,7 @@
 "use client";
 
+import { ManagedCover } from "@/components/news/ManagedCover";
+
 import {
   useCallback,
   useEffect,
@@ -29,6 +31,7 @@ import {
   ARTICLE_ASSET_MAX_BYTES,
   isArticleAssetContentType,
 } from "@/lib/news/article-asset-policy";
+import { isPresignResponse } from "@/lib/news/article-asset-upload";
 
 const copy = ADMIN_NEWS_COPY.assetModeration;
 const FIELD_LABEL = "block text-sm text-on-surface-variant";
@@ -37,44 +40,8 @@ const PROCESSOR_SYNC_ATTEMPTS = 6;
 const PROCESSOR_SYNC_DELAY_MS = 2_000;
 
 type Feedback = { ok: boolean; text: string } | null;
-type PresignResponse = {
-  ok: true;
-  upload: {
-    url: string;
-    method: "PUT";
-    byteSize: number;
-    headers: {
-      "Content-Type": string;
-      "If-None-Match": "*";
-      "Content-Length": string;
-    };
-  };
-};
-
 const wait = (milliseconds: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
-
-function isPresignResponse(value: unknown): value is PresignResponse {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<PresignResponse>;
-  let origin = "";
-  try {
-    origin = candidate.upload?.url ? new URL(candidate.upload.url).origin : "";
-  } catch {
-    return false;
-  }
-  return Boolean(
-    candidate.ok === true &&
-      candidate.upload?.method === "PUT" &&
-      typeof candidate.upload.url === "string" &&
-      origin === "https://s3.eu-central-1.amazonaws.com" &&
-      Number.isInteger(candidate.upload.byteSize) &&
-      candidate.upload.headers?.["If-None-Match"] === "*" &&
-      candidate.upload.headers?.["Content-Type"] &&
-      candidate.upload.headers?.["Content-Length"] ===
-        String(candidate.upload.byteSize),
-  );
-}
 
 function FeedbackMessage({ feedback }: { feedback: Feedback }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -159,6 +126,7 @@ function ReplacementUpload({ articleId }: { articleId: string }) {
         }
         const uploadResponse = await fetch(presignBody.upload.url, {
           method: "PUT",
+          redirect: "error",
           headers: {
             "Content-Type": presignBody.upload.headers["Content-Type"],
             "If-None-Match": presignBody.upload.headers["If-None-Match"],
@@ -314,8 +282,8 @@ function AssetModerationCard({
       {hasPreview ? (
         <div className="overflow-hidden rounded-xl border border-border bg-base-void">
           {/* The authenticated route streams one verified, version-bound derivative. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <ManagedCover
+            fallback={<p className={`${HELP} p-3`}>{copy.previewUnavailable}</p>}
             src={`/admin/news/${article.id}/assets/${asset.id}/preview`}
             alt={asset.alt_text || copy.previewAlt}
             width={1024}

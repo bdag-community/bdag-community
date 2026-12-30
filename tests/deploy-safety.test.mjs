@@ -64,7 +64,8 @@ test("go-live runtime refuses a partial production configuration", () => {
     assert.match(deploy, new RegExp(`\\b${name}\\b`));
   }
   assert.match(deploy, /NEXT_PUBLIC_SITE_URL[\s\S]*https:\/\/bdag\.community/);
-  assert.match(deploy, /ASSET_S3_REGION[\s\S]*eu-central-1/);
+  assert.match(deploy, /ASSET_S3_REGION.*eu-central-1.*eu-north-1/);
+  assert.ok(deploy.includes("bdag-community-assets-production-[0-9]{12}-${ASSET_S3_REGION}$"));
 });
 
 test("the public origin accepts only Cloudflare-gated traffic", () => {
