@@ -8,10 +8,17 @@ export const RELEASE_INDEX_URL = `${COMMUNITY_GITHUB_URL}/${REPOSITORY}/releases
 export const STACK_SOURCE_URL = `${COMMUNITY_GITHUB_URL}/bdag-stack-source`;
 export const RELEASE_REVALIDATE_SECONDS = 600;
 
-export type ReleaseDownload = {
-  kind: "amd64" | "arm64" | "source";
+type Architecture = "amd64" | "arm64";
+type CheckedArchive = {
+  kind: Architecture | "source";
   url: string;
   checksumUrl: string;
+};
+
+export type ReleaseDownload = CheckedArchive | {
+  kind: "source";
+  url: string;
+  digest: string;
 };
 
 export type NodeRelease = {
@@ -22,13 +29,18 @@ export type NodeRelease = {
   url: string;
   downloads: ReleaseDownload[];
   qualification: string;
+  installer: { url: string; downloads: CheckedArchive[] } | null;
+  verification: { manifest: string; signature: string; key: string } | null;
 };
 
-const PACKAGE_TYPES = [
-  { kind: "amd64", name: /^pool-stack-docker-[-\w.]+-linux-amd64\.zip$/ },
-  { kind: "arm64", name: /^pool-stack-docker-[-\w.]+-linux-arm64\.zip$/ },
-  { kind: "source", name: /^bdag-community-stack-[-\w.]+-source\.zip$/ },
-] as const;
+type Asset = { url: string; digest?: string };
+type Published = {
+  tag: string;
+  publishedAt: string;
+  assets: Map<string, Asset>;
+  name: unknown;
+  body: unknown;
+};
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -36,53 +48,77 @@ function asRecord(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
-function readDownloads(release: Record<string, unknown>, tag: string): ReleaseDownload[] {
-  if (!Array.isArray(release.assets)) return [];
+function readPublished(value: unknown): Published | null {
+  const release = asRecord(value);
+  if (!release || release.draft !== false || release.prerelease !== false) return null;
+  const { tag_name: tag, published_at: publishedAt, name, body } = release;
+  if (typeof tag !== "string" || !/^(?:stack|bdagrig)-v\d+\.\d+\.\d+(?:\+[\w.-]+)?$/.test(tag)) return null;
+  if (typeof publishedAt !== "string" || !Number.isFinite(Date.parse(publishedAt))) return null;
 
-  const downloadBase = `${RELEASE_INDEX_URL}/download/${tag}/`;
-  const assets = new Map<string, string>();
-  for (const entry of release.assets) {
+  const assets = new Map<string, Asset>();
+  for (const entry of Array.isArray(release.assets) ? release.assets : []) {
     const asset = asRecord(entry);
     if (!asset || asset.state !== "uploaded" || typeof asset.name !== "string") continue;
-    if (!/^[\w.-]+$/.test(asset.name) || asset.name === "." || asset.name === "..") continue;
-    const url = `${downloadBase}${asset.name}`;
-    if (asset.browser_download_url === url) assets.set(asset.name, url);
+    const url = `${RELEASE_INDEX_URL}/download/${tag}/${asset.name}`;
+    if (asset.browser_download_url !== url) continue;
+    const digest = typeof asset.digest === "string"
+      ? /^sha256:((?!0{64}$)[a-f0-9]{64})$/.exec(asset.digest)?.[1]
+      : undefined;
+    assets.set(asset.name, { url, digest });
   }
+  return { tag, publishedAt, assets, name, body };
+}
 
-  const downloads: ReleaseDownload[] = [];
-  for (const { kind, name } of PACKAGE_TYPES) {
-    const matches = [...assets.keys()].filter((file) => name.test(file) && assets.has(`${file}.sha256`));
-    if (matches.length !== 1) continue;
-    const file = matches[0];
-    downloads.push({ kind, url: `${downloadBase}${file}`, checksumUrl: `${downloadBase}${file}.sha256` });
+function linuxDownloads(release: Published, installer: boolean): CheckedArchive[] {
+  const downloads: CheckedArchive[] = [];
+  for (const kind of ["amd64", "arm64"] as const) {
+    const file = installer
+      ? `${release.tag}-linux-${kind}.tar.gz`
+      : `pool-stack-docker-${release.tag}-linux-${kind}.zip`;
+    const archive = release.assets.get(file);
+    const checksum = release.assets.get(`${file}.sha256`);
+    if (archive && checksum) downloads.push({ kind, url: archive.url, checksumUrl: checksum.url });
   }
   return downloads;
 }
 
-function readRelease(value: unknown): NodeRelease | null {
-  const release = asRecord(value);
-  if (!release || release.draft !== false || release.prerelease !== false) return null;
+function readStack(release: Published, entries: Published[]): NodeRelease {
+  const { tag, name, publishedAt, assets, body } = release;
+  const version = tag.slice("stack-".length);
+  const downloads: ReleaseDownload[] = linuxDownloads(release, false);
+  const file = `bdag-community-${tag}-source.zip`;
+  const source = assets.get(file);
+  const checksum = assets.get(`${file}.sha256`);
+  // Only the source archive may use GitHub's digest instead of a sidecar.
+  if (source && checksum) {
+    downloads.push({ kind: "source", url: source.url, checksumUrl: checksum.url });
+  } else if (source?.digest) {
+    downloads.push({ kind: "source", url: source.url, digest: source.digest });
+  }
 
-  const tag = release.tag_name;
-  if (typeof tag !== "string" || !/^stack-v\d+\.\d+\.\d+(?:\+[\w.-]+)?$/.test(tag)) return null;
-
-  const publishedAt = release.published_at;
-  if (typeof publishedAt !== "string" || !Number.isFinite(Date.parse(publishedAt))) return null;
+  const manifest = assets.get("release-auth-manifest.json")?.url;
+  const signature = assets.get("release-auth-manifest.json.sig")?.url;
+  const key = assets.get("release-key.pem")?.url;
+  const cli = entries.find(entry => entry.tag === `bdagrig-${version}`);
+  const cliDownloads = cli ? linuxDownloads(cli, true) : [];
 
   // Show the publisher's qualification beside the downloads. Render it as text.
-  const qualification = typeof release.body === "string"
-    ? release.body.split(/^#{1,6}[ \t]+Qualification[ \t]*\r?$/mi)[1]?.split(/^#{1,6}[ \t]/m)[0]?.trim() ?? ""
+  const qualification = typeof body === "string"
+    ? body.split(/^#{1,6}[ \t]+Qualification[ \t]*\r?$/mi)[1]?.split(/^#{1,6}[ \t]/m)[0]?.trim() ?? ""
     : "";
 
-  const version = tag.slice("stack-".length);
   return {
     tag,
-    title: typeof release.name === "string" && release.name.trim() ? release.name : version,
+    title: typeof name === "string" && name.trim() ? name : version,
     version,
     publishedAt,
     url: `${RELEASE_INDEX_URL}/tag/${tag}`,
-    downloads: readDownloads(release, tag),
+    downloads,
     qualification,
+    installer: cli && cliDownloads.length && manifest && signature && key
+      ? { url: `${RELEASE_INDEX_URL}/tag/${cli.tag}`, downloads: cliDownloads }
+      : null,
+    verification: manifest && signature && key ? { manifest, signature, key } : null,
   };
 }
 
@@ -100,15 +136,23 @@ async function readGithub(suffix: string): Promise<unknown> {
   }
 }
 
-export async function getLatestRelease(): Promise<NodeRelease | null> {
-  return readRelease(await readGithub("/latest"));
+export async function getReleaseCatalog() {
+  // GitHub has one "Latest" per repository, shared by Stack and the installer.
+  const [preferred, list] = await Promise.all([readGithub("/latest"), readGithub("?per_page=20")]);
+  const latest = readPublished(preferred);
+  const entries = Array.isArray(list)
+    ? list.map(readPublished).filter(entry => entry !== null)
+    : [];
+  if (latest && !entries.some(entry => entry.tag === latest.tag)) entries.push(latest);
+  const stacks = entries.filter(entry => entry.tag.startsWith("stack-"))
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  const selected = latest?.tag.startsWith("stack-") ? latest : stacks[0];
+  return {
+    latest: selected ? readStack(selected, entries) : null,
+    history: Array.isArray(list) ? stacks.map(stack => readStack(stack, entries)) : null,
+  };
 }
 
-export async function getReleaseHistory(): Promise<NodeRelease[] | null> {
-  const response = await readGithub("?per_page=20");
-  if (!Array.isArray(response)) return null;
-  return response.flatMap((entry) => {
-    const release = readRelease(entry);
-    return release ? [release] : [];
-  }).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+export async function getLatestRelease(): Promise<NodeRelease | null> {
+  return (await getReleaseCatalog()).latest;
 }
