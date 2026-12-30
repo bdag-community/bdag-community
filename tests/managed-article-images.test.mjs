@@ -28,3 +28,15 @@ test("live public news uses managed asset identity and never image_url", () => {
   assert.match(summaryFields, /published_asset_alt_text/);
   assert.match(news, /imageUrl:\s*delivery\?\.imageUrl\s*\?\?\s*null/);
 });
+
+test("failed published images use the branded placeholder and failed previews show help", () => {
+  const cover = read("../src/components/news/ManagedCover.tsx");
+  assert.match(articleImage, /<ManagedCover\s+fallback=\{placeholder\}/);
+  assert.match(cover, /onError=\{\(\) => setFailedSource\(src\)\}/);
+  assert.match(cover, /node\?\.complete && node\.naturalWidth === 0/);
+  assert.match(cover, /failedSource === src/);
+  for (const name of ["Project", "Article"]) {
+    const panel = read(`../src/components/admin/${name}ModerationPanel.tsx`);
+    assert.match(panel, /<ManagedCover\s+fallback=\{<p [^\n]+copy\.previewUnavailable/);
+  }
+});

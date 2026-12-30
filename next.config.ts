@@ -5,13 +5,13 @@ import type { NextConfig } from "next";
  *
  * bdag-community deliberately ships NO wallet stack in v1, so the policy is
  * much tighter than bdag-miner-sales. All chain stats (RPC + Blockscout) are
- * fetched SERVER-SIDE by /api/stats and cached — the browser only ever talks
- * to this origin and Supabase. Adding any new external origin (analytics,
+ * fetched SERVER-SIDE by /api/stats and cached — the browser connects to this
+ * origin, Supabase, and the two regional S3 upload endpoints. Adding any new external origin (analytics,
  * image CDN, fonts) requires an explicit entry in the right directive here.
  *
  * Per-directive rationale:
  *  - default-src 'self'        : deny-by-default; everything must opt in below.
- *  - connect-src               : Supabase REST/Auth (news + contact + admin).
+ *  - connect-src               : Supabase REST/Auth and conditional S3 uploads.
  *                                No RPC/explorer origins on purpose — stats go
  *                                through our cached same-origin /api/stats.
  *  - img-src 'self' data:     : article artwork is site-owned. Managed
@@ -74,7 +74,7 @@ const cspDirectives = [
   // <base>, so 'self' is safe and closes an injected-<base>/form-hijack gap.
   "base-uri 'self'",
   "form-action 'self'",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://s3.eu-central-1.amazonaws.com${localSupabaseOrigin ? ` ${localSupabaseOrigin}` : ""}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://s3.eu-central-1.amazonaws.com https://s3.eu-north-1.amazonaws.com${localSupabaseOrigin ? ` ${localSupabaseOrigin}` : ""}`,
   `img-src 'self' data:${assetDeliveryOrigin ? ` ${assetDeliveryOrigin}` : ""}`,
   `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
