@@ -2,6 +2,7 @@ import {
   ARTICLE_ASSET_MAX_BYTES,
   isArticleAssetContentType,
 } from "./article-asset-policy.ts";
+import { isPresignResponse } from "./article-asset-upload.ts";
 
 type BeginResult =
   | { ok: false; error: string }
@@ -16,41 +17,6 @@ type UploadDependencies = {
   request: (url: string, init: RequestInit) => Promise<Response>;
   sleep?: (milliseconds: number) => Promise<void>;
 };
-
-type PresignResponse = {
-  ok: true;
-  upload: {
-    url: string;
-    method: "PUT";
-    byteSize: number;
-    headers: {
-      "Content-Type": string;
-      "Content-Length": string;
-      "If-None-Match": "*";
-    };
-  };
-};
-
-function isPresignResponse(value: unknown): value is PresignResponse {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<PresignResponse>;
-  let origin = "";
-  try {
-    origin = candidate.upload?.url ? new URL(candidate.upload.url).origin : "";
-  } catch {
-    return false;
-  }
-  return Boolean(
-    candidate.ok === true &&
-      candidate.upload?.method === "PUT" &&
-      origin === "https://s3.eu-central-1.amazonaws.com" &&
-      Number.isInteger(candidate.upload.byteSize) &&
-      candidate.upload.headers?.["If-None-Match"] === "*" &&
-      candidate.upload.headers?.["Content-Type"] &&
-      candidate.upload.headers?.["Content-Length"] ===
-        String(candidate.upload.byteSize),
-  );
-}
 
 const defaultSleep = (milliseconds: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
@@ -96,6 +62,7 @@ export async function uploadAdminCover(
 
   const uploadResponse = await request(presignBody.upload.url, {
     method: "PUT",
+    redirect: "error",
     headers: {
       "Content-Type": presignBody.upload.headers["Content-Type"],
       "If-None-Match": presignBody.upload.headers["If-None-Match"],

@@ -1,5 +1,44 @@
 # Supabase, Email, and S3 Integration Runbook
 
+## Production image recovery guide
+
+For the community site, use the owner-approved AWS project in Stockholm
+(`eu-north-1`). The original Frankfurt notes below document the old installation.
+Keep production and development in separate buckets with distinct identities.
+The external News cover route uses Supabase and is independent of this pipeline.
+
+1. Confirm the project and profile region. Create the production S3 foundation
+   with versioning, encryption and public access blocking enabled. Package the
+   processor with Node 24 for Linux ARM64. Supply its private S3 key and exact
+   object version. Enable processor resources first and notifications only after
+   the Lambda invocation grant is ready.
+2. Deploy the delivery template in Stockholm with `DnsProvider=external` and
+   `EnableCustomDomain=false`. Bind its exact distribution ARN back to the
+   bucket policy. Only the published prefix may be served. The existing
+   Route 53 mode remains available for deployments using a US East delivery stack.
+3. For external DNS, validate a certificate for `assets.bdag.community` in
+   `us-east-1` with the DNS provider. Retain the validation CNAME for renewals.
+   Set `ExternalCertificateArn`, check for alias conflicts, then enable the
+   custom domain and point the DNS-only assets CNAME at the distribution.
+   Preserve the original records for rollback. Never change the apex delegation.
+4. Run `ops/verify-s3-foundation.sh production PROFILE processor-ready` before
+   issuing the two separate application credentials. Repeat with `runtime-ready`
+   afterwards. Run `ops/verify-asset-delivery.sh production PROFILE foundation`
+   before binding the alias and `custom-domain` once DNS resolves.
+5. Verify a signed upload from the production origin, processing, private preview,
+   all three published WebP sizes and direct origin denial. Install the reviewed
+   deployment script changes on the host, preserving any site-specific settings.
+   Keep a protected backup of the environment. Change only the S3 region, bucket
+   and intake and moderation key pairs together with the compatible application.
+   Preserve the existing delivery origin and capability secret. If checks fail,
+   restore the previous runtime configuration and application together.
+6. Treat old images separately. Retain original metadata and object keys.
+   Verify checksums before restoring any recovered objects and reconcile version
+   IDs before preview or cleanup. To replace a missing image, upload, review and
+   publish a new cover on the existing article or project. No record reset is needed.
+
+## Original rollout record (August 2026)
+
 Status: steps 1 through 11 complete; step 12 is not started
 Last completed step: 11
 Next authorised step: 12 only

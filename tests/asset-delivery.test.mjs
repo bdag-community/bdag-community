@@ -66,7 +66,11 @@ test(
     assert.equal(distribution.DefaultRootObject, undefined);
     assert.equal(distribution.Origins.length, 1);
     assert.deepEqual(distribution.Origins[0].DomainName, {
-      "Fn::Sub": "${AssetBucketName}.s3.eu-central-1.amazonaws.com",
+      "Fn::If": [
+        "StockholmOrigin",
+        { "Fn::Sub": "${AssetBucketName}.s3.eu-north-1.amazonaws.com" },
+        { "Fn::Sub": "${AssetBucketName}.s3.eu-central-1.amazonaws.com" },
+      ],
     });
     assert.deepEqual(distribution.Origins[0].S3OriginConfig, {
       OriginAccessIdentity: "",
@@ -104,13 +108,13 @@ test(
   { skip: !templateExists },
   () => {
     assert.equal(resources.AssetHostedZone.Type, "AWS::Route53::HostedZone");
-    assert.equal(resources.AssetHostedZone.Condition, "IsProduction");
+    assert.equal(resources.AssetHostedZone.Condition, "ManageZone");
     assert.equal(
       resources.AssetHostedZone.Properties.Name,
       "assets.bdag.community",
     );
     assert.equal(resources.AssetCertificate.Type, "AWS::CertificateManager::Certificate");
-    assert.equal(resources.AssetCertificate.Condition, "CustomDomainEnabled");
+    assert.equal(resources.AssetCertificate.Condition, "ManageAliasRecords");
     assert.equal(resources.AssetCertificate.Properties.DomainName, "assets.bdag.community");
     assert.equal(resources.AssetCertificate.Properties.ValidationMethod, "DNS");
     assert.deepEqual(distribution.Aliases, {
@@ -121,7 +125,7 @@ test(
       ],
     });
     assert.equal(resources.AssetAliasRecord.Type, "AWS::Route53::RecordSet");
-    assert.equal(resources.AssetAliasRecord.Condition, "CustomDomainEnabled");
+    assert.equal(resources.AssetAliasRecord.Condition, "ManageAliasRecords");
     assert.equal(resources.AssetAliasRecord.Properties.Type, "A");
     assert.equal(resources.AssetAliasIpv6Record.Properties.Type, "AAAA");
   },
@@ -137,7 +141,7 @@ test(
     assert.ok(template.Outputs.AssetHostedZoneNameServers);
     assert.equal(
       template.Outputs.AssetHostedZoneNameServers.Condition,
-      "IsProduction",
+      "ManageZone",
     );
   },
 );
@@ -191,4 +195,40 @@ test("published copies are immutable and browser-cacheable", () => {
   assert.match(moderation, /derivative-sha256/);
   assert.match(moderation, /IfNoneMatch:\s*"\*"/);
   assert.doesNotMatch(moderation, /CacheControl:\s*"private, no-store"/);
+});
+
+test("external DNS skips Route 53 and requires a US East certificate for the alias", () => {
+  const { Parameters, Rules, Conditions } = template;
+  assert.equal(Parameters.DnsProvider.Default, "route53");
+  assert.deepEqual(Parameters.DnsProvider.AllowedValues, ["route53", "external"]);
+  assert.deepEqual(Conditions.ManageZone["Fn::And"], [
+    { Condition: "IsProduction" },
+    { "Fn::Equals": [{ Ref: "DnsProvider" }, "route53"] },
+  ]);
+  assert.deepEqual(Conditions.ManageAliasRecords["Fn::And"], [
+    { Condition: "ManageZone" }, { Condition: "CustomDomainEnabled" },
+  ]);
+  assert.equal(resources.AssetAliasIpv6Record.Condition, "ManageAliasRecords");
+  assert.equal(Rules.ExternalCertificateRequired.Assertions.length, 2);
+  const arn = new RegExp(Parameters.ExternalCertificateArn.AllowedPattern);
+  const cert = "arn:aws:acm:us-east-1:" + "1".repeat(12) + ":certificate/" + "a".repeat(36);
+  assert.ok(arn.test(cert));
+  assert.ok(!arn.test(cert.replace("us-east-1", "eu-north-1")));
+  assert.deepEqual(distribution.ViewerCertificate["Fn::If"][1].AcmCertificateArn, {
+    "Fn::If": ["HasExternalCertificate", { Ref: "ExternalCertificateArn" }, { Ref: "AssetCertificate" }],
+  });
+});
+
+test("asset delivery chooses the S3 origin from the exact regional bucket suffix", () => {
+  const pattern = new RegExp(template.Parameters.AssetBucketName.AllowedPattern);
+  const [selector, expected] = template.Conditions.StockholmOrigin["Fn::Equals"];
+  const [index, split] = selector["Fn::Select"];
+  const [separator, ref] = split["Fn::Split"];
+  assert.deepEqual(ref, { Ref: "AssetBucketName" });
+  for (const region of ["eu-central-1", "eu-north-1", "us-west-2", "eu-north-1.invalid"]) {
+    const name = "bdag-community-assets-production-" + "0".repeat(12) + "-" + region;
+    const allowed = region === "eu-central-1" || region === "eu-north-1";
+    assert.equal(pattern.test(name), allowed);
+    if (allowed) assert.equal(name.split(separator)[index] === expected, region === "eu-north-1");
+  }
 });

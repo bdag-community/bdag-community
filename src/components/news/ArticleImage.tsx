@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ManagedCover } from "./ManagedCover";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -47,6 +48,12 @@ export function ArticleImage({
   /** The lead story is above the fold; everything else waits. */
   priority?: boolean;
 }) {
+  const placeholder = (
+    <div
+      aria-hidden
+      className="absolute inset-0 bg-[radial-gradient(24rem_14rem_at_80%_-20%,rgba(211,58,238,0.25),transparent_60%),radial-gradient(20rem_12rem_at_10%_110%,rgba(168,86,251,0.22),transparent_60%)]"
+    />
+  );
   return (
     <div
       className={cn(
@@ -65,8 +72,8 @@ export function ArticleImage({
         />
       ) : src && srcSet ? (
         // Managed URLs are derived server-side from exact article/asset UUIDs.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <ManagedCover
+          fallback={placeholder}
           src={src}
           srcSet={srcSet}
           sizes={sizes}
@@ -78,10 +85,7 @@ export function ArticleImage({
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(24rem_14rem_at_80%_-20%,rgba(211,58,238,0.25),transparent_60%),radial-gradient(20rem_12rem_at_10%_110%,rgba(168,86,251,0.22),transparent_60%)]"
-        />
+        placeholder
       )}
       <div
         aria-hidden

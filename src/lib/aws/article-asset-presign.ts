@@ -6,6 +6,10 @@ import {
   isArticleAssetContentType,
   isArticleAssetObjectKey,
 } from "../news/article-asset-policy.ts";
+import {
+  resolveAssetStorageLocation,
+  type AssetStorageLocation,
+} from "../news/asset-storage-policy.ts";
 
 export type ArticleAssetPresignMaterial = {
   objectKey: string;
@@ -13,9 +17,7 @@ export type ArticleAssetPresignMaterial = {
   byteSize: number;
 };
 
-export type ArticleAssetS3Config = {
-  region: string;
-  bucket: string;
+export type ArticleAssetS3Config = AssetStorageLocation & {
   accessKeyId: string;
   secretAccessKey: string;
 };
@@ -37,8 +39,11 @@ export async function createArticleAssetUploadRequest(
   expiresInSeconds: number,
 ): Promise<ArticleAssetUploadRequest> {
   if (
-    config.region !== "eu-central-1" ||
-    !config.bucket ||
+    !resolveAssetStorageLocation(
+      config.storageEnvironment,
+      config.region,
+      config.bucket,
+    ) ||
     !config.accessKeyId ||
     !config.secretAccessKey ||
     !isArticleAssetObjectKey(material.objectKey) ||

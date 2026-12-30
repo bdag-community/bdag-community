@@ -49,8 +49,8 @@ if [[ -z "$aws_region_name" ]]; then
   echo "The selected AWS profile has no configured region." >&2
   exit 1
 fi
-if [[ "$aws_region_name" != "eu-central-1" ]]; then
-  echo "The selected AWS profile must use eu-central-1." >&2
+if [[ "$aws_region_name" != "eu-central-1" && "$aws_region_name" != "eu-north-1" ]]; then
+  echo "The selected AWS profile must use eu-central-1 or eu-north-1." >&2
   exit 1
 fi
 stack_name="bdag-community-s3-${environment_name}"
@@ -111,7 +111,7 @@ if [[ "$expected_processor_resources" == "true" ]]; then
   )"
 fi
 
-if [[ ! "$bucket_name" =~ ^bdag-community-assets-${environment_name}-[0-9]{12}-eu-central-1$ ]]; then
+if [[ ! "$bucket_name" =~ ^bdag-community-assets-${environment_name}-[0-9]{12}-${aws_region_name}$ ]]; then
   echo "The stack returned an unexpected bucket name." >&2
   exit 1
 fi

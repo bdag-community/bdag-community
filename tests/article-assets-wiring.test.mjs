@@ -15,6 +15,7 @@ const presigner = read("../src/lib/aws/article-asset-presign.server.ts");
 const presignerCore = read("../src/lib/aws/article-asset-presign.ts");
 const envExample = read("../.env.local.example");
 const nextConfig = read("../next.config.ts");
+const uploadPolicy = read("../src/lib/news/article-asset-upload.ts");
 const dockerfile = read("../Dockerfile");
 const compose = read("../docker-compose.yml");
 const deploy = read("../ops/deploy.sh");
@@ -105,8 +106,8 @@ test("the browser offers exactly one unnamed cover and keeps bytes out of the Se
   assert.doesNotMatch(form, /multiple/);
   assert.match(form, /fetch\([\s\S]*?\/api\/news\/assets\/presign/);
   assert.match(form, /method:\s*"PUT"/);
-  assert.match(form, /uploadOrigin === "https:\/\/s3\.eu-central-1\.amazonaws\.com"/);
-  assert.match(form, /headers\?\.\["If-None-Match"\] === "\*"/);
+  assert.match(form, /!isPresignResponse\(presignBody\)/);
+  assert.match(uploadPolicy, /headers\?\.\["If-None-Match"\] !== "\*"/);
   assert.match(form, /role=\{failed \? "alert" : "status"\}/);
   const uploadFetchAt = form.indexOf("presignBody.upload.url");
   const uploadFetchEnd = form.indexOf("});", uploadFetchAt);
@@ -132,7 +133,7 @@ test("the presign endpoint is Node-only, same-origin, bounded, one-shot, and nev
   assert.doesNotMatch(route, /console\.(?:log|error)|searchParams/);
 });
 
-test("S3 credentials remain runtime-only and the browser can reach only the exact regional upload origin", () => {
+test("S3 credentials remain runtime-only and the browser can reach only the two regional S3 upload origins", () => {
   for (const name of [
     "ASSET_STORAGE_ENVIRONMENT",
     "ASSET_S3_REGION",
@@ -151,6 +152,7 @@ test("S3 credentials remain runtime-only and the browser can reach only the exac
   assert.match(presignerCore, /IfNoneMatch:\s*"\*"/);
   assert.match(presignerCore, /ContentLength/);
   assert.match(nextConfig, /https:\/\/s3\.eu-central-1\.amazonaws\.com/);
+  assert.match(nextConfig, /https:\/\/s3\.eu-north-1\.amazonaws\.com/);
   assert.doesNotMatch(nextConfig, /https:\/\/\*\.s3/);
   assert.doesNotMatch(
     [dockerfile, compose, deploy].join("\n"),

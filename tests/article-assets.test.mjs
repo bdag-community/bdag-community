@@ -123,6 +123,13 @@ test(
   { skip: !modulesExist },
   async () => {
     const { createArticleAssetUploadRequest } = await import(presignUrl.href);
+    const config = {
+      storageEnvironment: "development",
+      region: "eu-central-1",
+      bucket: "bdag-community-assets-development-123456789012-eu-central-1",
+      accessKeyId: "test-access-key",
+      secretAccessKey: "test-secret-key",
+    };
     const upload = await createArticleAssetUploadRequest(
       {
         objectKey:
@@ -130,12 +137,7 @@ test(
         contentType: "image/png",
         byteSize: 1234,
       },
-      {
-        region: "eu-central-1",
-        bucket: "private-development-bucket",
-        accessKeyId: "test-access-key",
-        secretAccessKey: "test-secret-key",
-      },
+      config,
       127,
     );
 
@@ -151,7 +153,7 @@ test(
     });
     assert.equal(upload.byteSize, 1234);
     assert.equal(url.origin, "https://s3.eu-central-1.amazonaws.com");
-    assert.match(url.pathname, /private-development-bucket\/news\/quarantine\//);
+    assert.ok(url.pathname.startsWith(`/${config.bucket}/news/quarantine/`));
     assert.equal(url.searchParams.get("X-Amz-Expires"), "127");
     assert.equal(url.searchParams.has("x-amz-checksum-crc32"), false);
     assert.equal(url.searchParams.has("x-amz-sdk-checksum-algorithm"), false);
@@ -168,12 +170,7 @@ test(
           contentType: "image/png",
           byteSize: 1234,
         },
-        {
-          region: "eu-central-1",
-          bucket: "private-development-bucket",
-          accessKeyId: "test-access-key",
-          secretAccessKey: "test-secret-key",
-        },
+        config,
         301,
       ),
       /configuration is invalid/,
@@ -208,12 +205,7 @@ test(
       await assert.rejects(
         createArticleAssetUploadRequest(
           invalid,
-          {
-            region: "eu-central-1",
-            bucket: "private-development-bucket",
-            accessKeyId: "test-access-key",
-            secretAccessKey: "test-secret-key",
-          },
+          config,
           300,
         ),
         /configuration is invalid/,

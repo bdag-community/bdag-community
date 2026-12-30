@@ -70,8 +70,12 @@ if [ "$ASSET_STORAGE_ENVIRONMENT" != "production" ]; then
   echo "DEPLOY FAILED: ASSET_STORAGE_ENVIRONMENT must be production" >&2
   exit 1
 fi
-if [ "$ASSET_S3_REGION" != "eu-central-1" ]; then
-  echo "DEPLOY FAILED: ASSET_S3_REGION must be eu-central-1" >&2
+if [[ "$ASSET_S3_REGION" != "eu-central-1" && "$ASSET_S3_REGION" != "eu-north-1" ]]; then
+  echo "DEPLOY FAILED: ASSET_S3_REGION must be eu-central-1 or eu-north-1" >&2
+  exit 1
+fi
+if [[ ! "$ASSET_S3_BUCKET" =~ ^bdag-community-assets-production-[0-9]{12}-${ASSET_S3_REGION}$ ]]; then
+  echo "DEPLOY FAILED: production asset bucket and region must match" >&2
   exit 1
 fi
 if [ "$ASSET_DELIVERY_ORIGIN" != "https://assets.bdag.community" ]; then

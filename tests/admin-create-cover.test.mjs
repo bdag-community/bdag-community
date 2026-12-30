@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { test } from "node:test";
+import { after, test } from "node:test";
+
+globalThis.window = { location: { origin: "https://bdag.community" } };
+after(() => { delete globalThis.window; });
 
 const read = (relative) => {
   const url = new URL(relative, import.meta.url);
@@ -62,7 +65,7 @@ test("admin create upload uses a private conditional PUT and checks processing",
       requests.push({ url, init });
       return requests.length === 1
         ? Response.json({ ok: true, upload: {
-          url: "https://s3.eu-central-1.amazonaws.com/private-cover",
+          url: "https://s3.eu-north-1.amazonaws.com/bdag-community-assets-production-123456789012-eu-north-1/news/quarantine/11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222/original",
           method: "PUT", byteSize: file.size,
           headers: { "Content-Type": "image/png", "Content-Length": String(file.size), "If-None-Match": "*" },
         } })
@@ -74,6 +77,7 @@ test("admin create upload uses a private conditional PUT and checks processing",
   assert.equal(requests[0].url, "/api/news/assets/presign");
   assert.deepEqual(JSON.parse(requests[0].init.body), { capability: "opaque" });
   assert.equal(requests[1].init.method, "PUT");
+  assert.equal(requests[1].init.redirect, "error");
   assert.equal(requests[1].init.headers["If-None-Match"], "*");
   assert.equal(requests[1].init.body, file);
 });

@@ -90,14 +90,14 @@ test("the isolated processor pins its runtime and build dependencies", () => {
   );
   assert.deepEqual(packageJson.dependencies, {
     "@aws-sdk/client-s3": "3.1109.0",
-    sharp: "0.35.3",
+    sharp: "0.35.6",
   });
   for (const version of Object.values(packageJson.devDependencies)) {
     assert.doesNotMatch(version, /^[~^*]|latest$/);
   }
 
   const lock = JSON.parse(readFileSync(lockUrl, "utf8"));
-  assert.equal(lock.packages[""].dependencies.sharp, "0.35.3");
+  assert.equal(lock.packages[""].dependencies.sharp, "0.35.6");
 
   const packageScript = readFileSync(packageScriptUrl, "utf8");
   assert.match(packageScript, /--os=linux/);
